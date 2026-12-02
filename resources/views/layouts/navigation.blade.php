@@ -1,3 +1,4 @@
+
 @php
     $user = Auth::user();
 
@@ -35,7 +36,11 @@
     $navigationItems[] = [
         'label' => 'Sensors',
         'url' => route('sensors.index'),
-        'active' => request()->routeIs('sensors.index', 'sensors.live-data'),
+        'active' => request()->routeIs(
+            'sensors.index',
+            'sensors.live-data',
+            'sensors.reports.*'
+        ),
         'icon' => 'sensors',
     ];
 
@@ -56,17 +61,16 @@
     $navigationItems[] = [
         'label' => 'Feeding',
         'url' => route('feeding.index'),
-        'active' => request()->routeIs('feeding.index', 'feeding.records.*', 'feeding.schedules.*'),
+        'active' => request()->routeIs(
+            'feeding.index',
+            'feeding.records.*',
+            'feeding.schedules.*',
+            'feeding.reports.*'
+        ),
         'icon' => 'feeding',
     ];
-
-    $navigationItems[] = [
-        'label' => 'Reports',
-        'url' => route('feeding.reports.index'),
-        'active' => request()->routeIs('feeding.reports.*'),
-        'icon' => 'reports',
-    ];
 @endphp
+
 
 <style>
     :root {
