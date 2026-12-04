@@ -66,6 +66,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('thresholds.update');
 
     // Alert Management
+    Route::delete('/alerts/resolved', [AlertController::class, 'clearResolved'])
+        ->name('alerts.clear-resolved');
+
     Route::get('/alerts', [AlertController::class, 'index'])
         ->name('alerts.index');
 
@@ -150,6 +153,7 @@ Route::middleware('auth')->group(function () {
 // Administrator Management
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
 
+
     // Audit Logs
     Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])
         ->name('admin.audit-logs.index');
@@ -179,6 +183,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
 
     Route::patch('/admin/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
         ->name('admin.users.toggle-status');
+    Route::delete('/ponds/{pond}', [PondController::class, 'destroy'])
+    ->name('ponds.destroy');
 });
 
 require __DIR__.'/auth.php';

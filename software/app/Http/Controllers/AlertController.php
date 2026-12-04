@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Alert;
 use App\Models\Pond;
-use App\Services\AuditLogService;   
+use App\Services\AuditLogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AlertController extends Controller
@@ -111,13 +112,10 @@ class AlertController extends Controller
             'ponds',
             'filters',
             'stats'
-
-            
         ));
-        
     }
 
-        /**
+    /**
      * Display the full details of a specific alert.
      */
     public function show(Request $request, Alert $alert)
@@ -149,12 +147,9 @@ class AlertController extends Controller
     /**
      * Allow farmers to acknowledge alerts from their own ponds.
      */
-    /**
- * Allow farmers to acknowledge alerts from their own ponds.
- */
     public function acknowledge(Request $request, Alert $alert)
     {
-        $user = $request->user();   
+        $user = $request->user();
 
         abort_unless($user->isFarmer(), 403);
 
@@ -201,9 +196,10 @@ class AlertController extends Controller
         return redirect()->route('alerts.index')
             ->with('success', 'Alert acknowledged successfully.');
     }
+
     /**
- * Allow administrators to resolve alerts.
- */
+     * Allow administrators to resolve alerts.
+     */
     public function resolve(Request $request, Alert $alert)
     {
         $user = $request->user();
@@ -248,4 +244,57 @@ class AlertController extends Controller
         return redirect()->route('alerts.index')
             ->with('success', 'Alert resolved successfully.');
     }
+
+        /**
+         * Allow administrators and farmers to clear resolved alerts.
+         * Farmers can only clear alerts belonging to their own ponds.
+         */
+        public function clearResolved(Request $request)
+        {
+            $user = $request->user();
+
+            abort_unless($user->isAdmin() || $user->isFarmer(), 403);
+
+            $deletedCount = DB::transaction(function () use ($user) {
+                $resolvedAlerts = Alert::where('status', 'resolved');
+
+                // Restrict farmers to their own ponds.
+                if ($user->isFarmer()) {
+                    $resolvedAlerts->whereHas('pond', function ($pondQuery) use ($user) {
+                        $pondQuery->where('farmer_id', $user->id);
+                    });
+                }
+
+                $count = $resolvedAlerts->count();
+
+                if ($count > 0) {
+                    $resolvedAlerts->delete();
+
+                    app(AuditLogService::class)->log(
+                        'cleared_resolved',
+                        'Alerts',
+                        "{$user->name} cleared {$count} resolved alert record(s).",
+                        null,
+                        null,
+                        [
+                            'deleted_count' => $count,
+                            'status' => 'resolved',
+                        ]
+                    );
+                }
+
+                return $count;
+            });
+
+            if ($deletedCount === 0) {
+                return redirect()->route('alerts.index')
+                    ->with('error', 'There are no resolved alerts to clear.');
+            }
+
+            return redirect()->route('alerts.index')
+                ->with(
+                    'success',
+                    "Successfully cleared {$deletedCount} resolved alert record(s)."
+                );
+        }
 }

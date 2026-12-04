@@ -285,6 +285,7 @@
 
     <div class="pond-edit-page">
         <div class="pond-edit-container">
+
             <div class="pond-edit-heading">
                 <div>
                     <h1 class="pond-edit-title">Edit Pond</h1>
@@ -294,142 +295,385 @@
                 </div>
 
                 <a href="{{ route('ponds.show', $pond) }}" class="pond-edit-back">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 12H5M12 19l-7-7 7-7"
+                              stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                     Back to Pond Details
                 </a>
             </div>
 
             <div class="pond-edit-card">
+
                 <div class="pond-edit-card-header">
                     <div class="pond-edit-icon" aria-hidden="true">
-                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <svg width="23" height="23" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="1.8">
                             <path d="M12 20h9" stroke-linecap="round" />
-                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"
+                                  stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
+
                     <div>
                         <h2 class="pond-edit-card-title">Pond Information</h2>
-                        <p class="pond-edit-card-description">Edit the information below and save your changes.</p>
+                        <p class="pond-edit-card-description">
+                            Edit the information below and save your changes.
+                        </p>
                     </div>
                 </div>
 
-                <form action="{{ route('ponds.update', $pond) }}" method="POST" class="pond-edit-form">
+                <form action="{{ route('ponds.update', $pond) }}"
+                      method="POST"
+                      class="pond-edit-form"
+                      enctype="multipart/form-data">
+
                     @csrf
                     @method('PUT')
 
+                    {{-- Ownership and Basic Details --}}
                     <section class="pond-edit-section">
-                        <h3 class="pond-edit-section-title">Ownership and Basic Details</h3>
+                        <h3 class="pond-edit-section-title">
+                            Ownership and Basic Details
+                        </h3>
+
                         <div class="pond-edit-grid">
+
                             @if(auth()->user()->isAdmin())
                                 <div class="pond-edit-field pond-edit-field-full">
-                                    <label for="farmer_id" class="pond-edit-label">Farmer <span class="pond-edit-required">*</span></label>
-                                    <select id="farmer_id" name="farmer_id" class="pond-edit-select" required>
+                                    <label for="farmer_id" class="pond-edit-label">
+                                        Farmer <span class="pond-edit-required">*</span>
+                                    </label>
+
+                                    <select id="farmer_id" name="farmer_id"
+                                            class="pond-edit-select" required>
                                         @foreach($farmers as $farmer)
-                                            <option value="{{ $farmer->id }}" @selected(old('farmer_id', $pond->farmer_id) == $farmer->id)>
+                                            <option value="{{ $farmer->id }}"
+                                                @selected(old('farmer_id', $pond->farmer_id) == $farmer->id)>
                                                 {{ $farmer->name }}
                                             </option>
                                         @endforeach
                                     </select>
-                                    @error('farmer_id') <p class="pond-edit-error">{{ $message }}</p> @enderror
+
+                                    @error('farmer_id')
+                                        <p class="pond-edit-error">{{ $message }}</p>
+                                    @enderror
                                 </div>
                             @endif
 
                             <div class="pond-edit-field pond-edit-field-full">
-                                <label for="pond_name" class="pond-edit-label">Pond Name <span class="pond-edit-required">*</span></label>
+                                <label for="pond_name" class="pond-edit-label">
+                                    Pond Name <span class="pond-edit-required">*</span>
+                                </label>
+
                                 <input id="pond_name" type="text" name="pond_name"
                                        value="{{ old('pond_name', $pond->pond_name) }}"
                                        class="pond-edit-input" required>
-                                @error('pond_name') <p class="pond-edit-error">{{ $message }}</p> @enderror
+
+                                @error('pond_name')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <div class="pond-edit-field">
-                                <label for="location" class="pond-edit-label">Location</label>
+                                <label for="location" class="pond-edit-label">
+                                    Location
+                                </label>
+
                                 <input id="location" type="text" name="location"
                                        value="{{ old('location', $pond->location) }}"
-                                       class="pond-edit-input" placeholder="Enter pond location">
-                                @error('location') <p class="pond-edit-error">{{ $message }}</p> @enderror
+                                       class="pond-edit-input"
+                                       placeholder="Enter pond location">
+
+                                @error('location')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <div class="pond-edit-field">
-                                <label for="fish_species" class="pond-edit-label">Fish Species</label>
+                                <label for="fish_species" class="pond-edit-label">
+                                    Fish Species
+                                </label>
+
                                 <input id="fish_species" type="text" name="fish_species"
                                        value="{{ old('fish_species', $pond->fish_species) }}"
-                                       class="pond-edit-input" placeholder="e.g. Tilapia">
-                                @error('fish_species') <p class="pond-edit-error">{{ $message }}</p> @enderror
+                                       class="pond-edit-input"
+                                       placeholder="e.g. Tilapia">
+
+                                @error('fish_species')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
+
                         </div>
                     </section>
 
+                    {{-- Pond Size and Capacity --}}
                     <section class="pond-edit-section">
-                        <h3 class="pond-edit-section-title">Pond Size and Capacity</h3>
+                        <h3 class="pond-edit-section-title">
+                            Pond Size and Capacity
+                        </h3>
+
                         <div class="pond-edit-grid">
+
                             <div class="pond-edit-field">
-                                <label for="size" class="pond-edit-label">Pond Size</label>
-                                <input id="size" type="number" step="0.01" min="0.01" name="size"
+                                <label for="size" class="pond-edit-label">
+                                    Pond Size
+                                </label>
+
+                                <input id="size" type="number" step="0.01"
+                                       min="0.01" name="size"
                                        value="{{ old('size', $pond->size) }}"
-                                       class="pond-edit-input" placeholder="Enter pond size">
-                                @error('size') <p class="pond-edit-error">{{ $message }}</p> @enderror
+                                       class="pond-edit-input"
+                                       placeholder="Enter pond size">
+
+                                @error('size')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <div class="pond-edit-field">
-                                <label for="size_unit" class="pond-edit-label">Size Unit</label>
-                                <select id="size_unit" name="size_unit" class="pond-edit-select">
-                                    @foreach(['sqm' => 'Square meters', 'hectare' => 'Hectares', 'acre' => 'Acres'] as $value => $label)
-                                        <option value="{{ $value }}" @selected(old('size_unit', $pond->size_unit) == $value)>
+                                <label for="size_unit" class="pond-edit-label">
+                                    Size Unit
+                                </label>
+
+                                <select id="size_unit" name="size_unit"
+                                        class="pond-edit-select">
+                                    @foreach([
+                                        'sqm' => 'Square meters',
+                                        'hectare' => 'Hectares',
+                                        'acre' => 'Acres'
+                                    ] as $value => $label)
+                                        <option value="{{ $value }}"
+                                            @selected(old('size_unit', $pond->size_unit) == $value)>
                                             {{ $label }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('size_unit') <p class="pond-edit-error">{{ $message }}</p> @enderror
+
+                                @error('size_unit')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <div class="pond-edit-field pond-edit-field-full">
-                                <label for="stocking_capacity" class="pond-edit-label">Stocking Capacity</label>
-                                <input id="stocking_capacity" type="number" min="1" name="stocking_capacity"
+                                <label for="stocking_capacity" class="pond-edit-label">
+                                    Stocking Capacity
+                                </label>
+
+                                <input id="stocking_capacity" type="number"
+                                       min="1" name="stocking_capacity"
                                        value="{{ old('stocking_capacity', $pond->stocking_capacity) }}"
-                                       class="pond-edit-input" placeholder="Enter stocking capacity">
-                                @error('stocking_capacity') <p class="pond-edit-error">{{ $message }}</p> @enderror
+                                       class="pond-edit-input"
+                                       placeholder="Enter stocking capacity">
+
+                                @error('stocking_capacity')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
+
                         </div>
                     </section>
 
+                    {{-- Status and Additional Information --}}
                     <section class="pond-edit-section">
-                        <h3 class="pond-edit-section-title">Status and Additional Information</h3>
+                        <h3 class="pond-edit-section-title">
+                            Status and Additional Information
+                        </h3>
+
                         <div class="pond-edit-grid">
+
                             <div class="pond-edit-field pond-edit-field-full">
-                                <label for="status" class="pond-edit-label">Pond Status</label>
-                                <select id="status" name="status" class="pond-edit-select">
+                                <label for="status" class="pond-edit-label">
+                                    Pond Status
+                                </label>
+
+                                <select id="status" name="status"
+                                        class="pond-edit-select">
                                     @foreach(['active', 'inactive', 'maintenance'] as $status)
-                                        <option value="{{ $status }}" @selected(old('status', $pond->status) == $status)>
+                                        <option value="{{ $status }}"
+                                            @selected(old('status', $pond->status) == $status)>
                                             {{ ucfirst($status) }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('status') <p class="pond-edit-error">{{ $message }}</p> @enderror
+
+                                @error('status')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             <div class="pond-edit-field pond-edit-field-full">
-                                <label for="description" class="pond-edit-label">Description</label>
-                                <textarea id="description" name="description" rows="4"
-                                          class="pond-edit-textarea" placeholder="Add notes or details about this pond">{{ old('description', $pond->description) }}</textarea>
-                                @error('description') <p class="pond-edit-error">{{ $message }}</p> @enderror
+                                <label for="description" class="pond-edit-label">
+                                    Description
+                                </label>
+
+                                <textarea id="description" name="description"
+                                          rows="4" class="pond-edit-textarea"
+                                          placeholder="Add notes or details about this pond">{{ old('description', $pond->description) }}</textarea>
+
+                                @error('description')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {{-- Pond Photo --}}
+                    <section class="pond-edit-section">
+                        <h3 class="pond-edit-section-title">
+                            Pond Photo
+                        </h3>
+
+                        <div class="pond-edit-grid">
+                            <div class="pond-edit-field pond-edit-field-full">
+
+                                @if($pond->image_path)
+                                    <label class="pond-edit-label">
+                                        Current Pond Photo
+                                    </label>
+
+                                    <div style="margin-bottom: 18px;">
+                                        <img
+                                            id="current-pond-image"
+                                            src="{{ asset('storage/' . $pond->image_path) }}"
+                                            alt="Current photo of {{ $pond->pond_name }}"
+                                            style="width: 100%; max-width: 420px; height: 230px; object-fit: cover; border-radius: 12px; border: 1px solid #dfe8f1;"
+                                        >
+                                    </div>
+
+                                    <label style="display: flex; align-items: center; gap: 9px; margin-bottom: 18px; color: #c43e46; font-size: 13px; font-weight: 650;">
+                                        <input
+                                            type="checkbox"
+                                            name="remove_image"
+                                            value="1"
+                                            @checked(old('remove_image'))
+                                        >
+                                        Remove current photo
+                                    </label>
+                                @else
+                                    <p style="margin: 0 0 15px; color: #718399; font-size: 13px;">
+                                        No pond photo has been uploaded yet.
+                                    </p>
+                                @endif
+
+                                <label for="image" class="pond-edit-label">
+                                    {{ $pond->image_path ? 'Replace Pond Photo' : 'Upload Pond Photo' }}
+                                </label>
+
+                                <input
+                                    id="image"
+                                    type="file"
+                                    name="image"
+                                    class="pond-edit-input"
+                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                >
+
+                                <p style="margin: 7px 0 0; color: #718399; font-size: 12px;">
+                                    Supported formats: JPG, JPEG, PNG, WEBP.
+                                    Maximum size: 5 MB.
+                                </p>
+
+                                @error('image')
+                                    <p class="pond-edit-error">{{ $message }}</p>
+                                @enderror
+
+                                <div id="new-pond-image-preview-container"
+                                     style="display: none; margin-top: 18px;">
+
+                                    <label class="pond-edit-label">
+                                        New Photo Preview
+                                    </label>
+
+                                    <img
+                                        id="new-pond-image-preview"
+                                        src=""
+                                        alt="New pond photo preview"
+                                        style="width: 100%; max-width: 420px; height: 230px; object-fit: cover; border-radius: 12px; border: 1px solid #dfe8f1;"
+                                    >
+                                </div>
+
                             </div>
                         </div>
                     </section>
 
+                    {{-- Form Actions --}}
                     <div class="pond-edit-actions">
-                        <a href="{{ route('ponds.index') }}" class="pond-edit-button pond-edit-button-secondary">Cancel</a>
-                        <button type="submit" class="pond-edit-button pond-edit-button-primary">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M5 12.5 9.5 17 19 7.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                        <a href="{{ route('ponds.index') }}"
+                           class="pond-edit-button pond-edit-button-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="pond-edit-button pond-edit-button-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="2" aria-hidden="true">
+                                <path d="M5 12.5 9.5 17 19 7.5"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round" />
                             </svg>
                             Save Changes
                         </button>
+
                     </div>
+
                 </form>
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const imageInput = document.getElementById('image');
+            const previewContainer = document.getElementById('new-pond-image-preview-container');
+            const previewImage = document.getElementById('new-pond-image-preview');
+
+            if (!imageInput || !previewContainer || !previewImage) {
+                return;
+            }
+
+            let previewUrl = null;
+
+            imageInput.addEventListener('change', function () {
+                const file = this.files[0];
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+
+                if (!file) {
+                    previewImage.src = '';
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+
+                const allowedTypes = [
+                    'image/jpeg',
+                    'image/png',
+                    'image/webp'
+                ];
+
+                if (!allowedTypes.includes(file.type) ||
+                    file.size > 5 * 1024 * 1024) {
+
+                    alert('Please select a JPG, PNG, or WEBP image smaller than 5 MB.');
+
+                    this.value = '';
+                    previewImage.src = '';
+                    previewContainer.style.display = 'none';
+
+                    return;
+                }
+
+                previewUrl = URL.createObjectURL(file);
+                previewImage.src = previewUrl;
+                previewContainer.style.display = 'block';
+            });
+        });
+    </script>
 </x-app-layout>

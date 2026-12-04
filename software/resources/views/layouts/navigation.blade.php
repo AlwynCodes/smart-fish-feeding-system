@@ -1,4 +1,3 @@
-
 @php
     $user = Auth::user();
 
@@ -33,22 +32,13 @@
         'icon' => 'pond',
     ];
 
+    // Consolidated Sensors page:
+    // Uses the existing Thresholds page and its live monitoring features.
     $navigationItems[] = [
         'label' => 'Sensors',
-        'url' => route('sensors.index'),
-        'active' => request()->routeIs(
-            'sensors.index',
-            'sensors.live-data',
-            'sensors.reports.*'
-        ),
-        'icon' => 'sensors',
-    ];
-
-    $navigationItems[] = [
-        'label' => 'Thresholds',
         'url' => route('thresholds.index'),
         'active' => request()->routeIs('thresholds.*'),
-        'icon' => 'sliders',
+        'icon' => 'sensors',
     ];
 
     $navigationItems[] = [
@@ -70,6 +60,7 @@
         'icon' => 'feeding',
     ];
 @endphp
+
 
 <style>
     :root {
