@@ -6,7 +6,6 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="icon" type="image/png"
@@ -24,15 +23,18 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-
     <style>
-
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 110px;
         }
 
         body {
             font-family: 'Figtree', sans-serif;
+        }
+
+        main section[id] {
+            scroll-margin-top: 110px;
         }
 
         .public-nav {
@@ -60,7 +62,7 @@
             font-size: 14px;
             font-weight: 600;
             white-space: nowrap;
-            transition: color 0.2s ease;
+            transition: color .2s ease;
         }
 
         .public-nav-link:hover {
@@ -74,12 +76,7 @@
             gap: 14px;
         }
 
-        main section[id] {
-            scroll-margin-top: 30px;
-        }
-
         @media (max-width: 760px) {
-
             .public-nav {
                 justify-content: space-between;
             }
@@ -92,11 +89,9 @@
                 border-top: 1px solid #E5E7EB;
                 padding-top: 10px;
             }
-
         }
 
         @media (max-width: 420px) {
-
             .public-nav {
                 gap: 12px;
             }
@@ -108,17 +103,13 @@
             .public-nav-actions a {
                 font-size: 12px;
             }
-
         }
 
         @media (prefers-reduced-motion: reduce) {
-
             html {
                 scroll-behavior: auto;
             }
-
         }
-
     </style>
 
 </head>
@@ -127,14 +118,8 @@
 <body class="bg-gray-50 font-sans antialiased text-gray-800">
 
 
-    <!-- ======================================
-         PUBLIC NAVIGATION
-    ======================================= -->
-
-    <header
-        data-public-header
-        class="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm"
-    >
+    <!-- PUBLIC NAVIGATION -->
+    <header class="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm">
 
         <nav class="public-nav mx-auto max-w-7xl px-5 py-4 sm:px-6">
 
@@ -176,9 +161,9 @@
                     Hardware Package
                 </a>
 
-                <a href="{{ route('home') }}#pricing"
+                <a href="{{ route('home') }}#about"
                    class="public-nav-link">
-                    Pricing
+                    About
                 </a>
 
             </div>
@@ -204,25 +189,19 @@
     </header>
 
 
-    <!-- ======================================
-         MAIN PAGE CONTENT
-    ======================================= -->
-
+    <!-- MAIN CONTENT -->
     <main>
         @yield('content')
     </main>
 
 
-    <!-- ======================================
-         PUBLIC FOOTER
-    ======================================= -->
-
+    <!-- PUBLIC FOOTER -->
     <footer class="border-t border-gray-200 bg-white">
 
         <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-3 md:gap-12">
 
 
-            <!-- BRAND INFORMATION -->
+            <!-- BRAND -->
             <div>
 
                 <a href="{{ route('home') }}"
@@ -280,9 +259,9 @@
                     </li>
 
                     <li>
-                        <a href="{{ route('home') }}#pricing"
+                        <a href="{{ route('home') }}#about"
                            class="transition hover:text-[#2585C7]">
-                            Pricing
+                            About
                         </a>
                     </li>
 
@@ -314,6 +293,13 @@
                         </a>
                     </li>
 
+                    <li>
+                        <a href="mailto:feedsensetechnology@gmail.com"
+                           class="transition hover:text-[#2585C7]">
+                            Contact FeedSense
+                        </a>
+                    </li>
+
                 </ul>
 
             </div>
@@ -326,199 +312,12 @@
 
             <div class="mx-auto max-w-7xl px-6 py-6 text-center text-xs text-gray-400">
                 &copy; {{ date('Y') }} FeedSense. All rights reserved.
+                Developed by Fantastic4.
             </div>
 
         </div>
 
     </footer>
-
-
-    <!-- ======================================
-         CENTERED SECTION NAVIGATION
-    ======================================= -->
-
-    <script>
-
-        document.addEventListener('DOMContentLoaded', function () {
-
-            const homeUrl = new URL(
-                @json(route('home')),
-                window.location.origin
-            );
-
-            const header = document.querySelector('[data-public-header]');
-
-            const allowedSections = [
-                'home',
-                'how-it-works',
-                'hardware-package',
-                'pricing'
-            ];
-
-
-            function centerSection(id, updateHistory = false) {
-
-                const section = document.getElementById(id);
-
-                if (!section) {
-                    return false;
-                }
-
-                /*
-                 * Center the section heading instead of the entire section.
-                 * This works better for tall sections such as How It Works.
-                 */
-                const heading = section.querySelector('h1, h2') || section;
-
-                const headerHeight = header
-                    ? header.getBoundingClientRect().height
-                    : 0;
-
-                const headingRect = heading.getBoundingClientRect();
-
-                const headingCenter =
-                    window.scrollY +
-                    headingRect.top +
-                    (headingRect.height / 2);
-
-                const availableHeight =
-                    window.innerHeight - headerHeight;
-
-                const visibleCenter =
-                    headerHeight + (availableHeight / 2);
-
-                let destination =
-                    headingCenter - visibleCenter;
-
-                const maximumScroll =
-                    document.documentElement.scrollHeight -
-                    window.innerHeight;
-
-                destination = Math.max(
-                    0,
-                    Math.min(maximumScroll, destination)
-                );
-
-                window.scrollTo({
-                    top: destination,
-                    behavior: 'smooth'
-                });
-
-                if (updateHistory) {
-
-                    if (window.location.hash !== '#' + id) {
-
-                        history.pushState(
-                            { section: id },
-                            '',
-                            '#' + id
-                        );
-
-                    }
-
-                }
-
-                return true;
-            }
-
-
-            /*
-             * HANDLE NAVIGATION AND SECTION BUTTON CLICKS
-             */
-            document.addEventListener('click', function (event) {
-
-                const link = event.target.closest('a[href]');
-
-                if (!link) {
-                    return;
-                }
-
-                const url = new URL(
-                    link.href,
-                    window.location.href
-                );
-
-                if (
-                    url.origin !== homeUrl.origin ||
-                    url.pathname !== homeUrl.pathname ||
-                    !url.hash
-                ) {
-                    return;
-                }
-
-                const id = decodeURIComponent(
-                    url.hash.substring(1)
-                );
-
-                if (!allowedSections.includes(id)) {
-                    return;
-                }
-
-                /*
-                 * Only intercept the click when the destination is
-                 * already present on the current page.
-                 *
-                 * Otherwise, allow the browser to open the homepage
-                 * and its requested section normally.
-                 */
-                if (!document.getElementById(id)) {
-                    return;
-                }
-
-                event.preventDefault();
-
-                centerSection(id, true);
-
-            });
-
-
-            /*
-             * HANDLE DIRECT SECTION LINKS AND PAGE RELOADS
-             */
-            function handleInitialHash() {
-
-                const id = decodeURIComponent(
-                    window.location.hash.substring(1)
-                );
-
-                if (!allowedSections.includes(id)) {
-                    return;
-                }
-
-                requestAnimationFrame(function () {
-
-                    requestAnimationFrame(function () {
-
-                        centerSection(id);
-
-                    });
-
-                });
-
-            }
-
-
-            /*
-             * Wait for the page and its images to finish loading
-             * before calculating the target position.
-             */
-            window.addEventListener(
-                'load',
-                handleInitialHash,
-                { once: true }
-            );
-
-
-            /*
-             * HANDLE BROWSER BACK/FORWARD BUTTONS
-             */
-            window.addEventListener('popstate', handleInitialHash);
-
-            window.addEventListener('hashchange', handleInitialHash);
-
-        });
-
-    </script>
 
 </body>
 

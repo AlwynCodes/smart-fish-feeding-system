@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PublicPageController extends Controller
@@ -11,18 +12,18 @@ class PublicPageController extends Controller
         return view('public.home');
     }
 
-    public function howItWorks(): View
+    public function howItWorks(): RedirectResponse
     {
-        return view('public.how-it-works');
+        return redirect()->to(route('home') . '#how-it-works');
     }
 
-    public function hardwarePackage(): View
+    public function hardwarePackage(): RedirectResponse
     {
-        return view('public.hardware-package');
+        return redirect()->to(route('home') . '#hardware-package');
     }
 
-    public function pricing(): View
+    public function pricing(): RedirectResponse
     {
-        return view('public.pricing');
+        return redirect()->to(route('home') . '#package-pricing');
     }
 }
