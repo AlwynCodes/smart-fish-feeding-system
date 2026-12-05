@@ -18,6 +18,13 @@
         ];
 
         $navigationItems[] = [
+        'label' => 'Applications',
+        'url' => route('admin.applications.index'),
+        'active' => request()->routeIs('admin.applications.*'),
+        'icon' => 'clipboard',
+        ];
+
+        $navigationItems[] = [
             'label' => 'Audit Logs',
             'url' => route('admin.audit-logs.index'),
             'active' => request()->routeIs('admin.audit-logs.*'),
