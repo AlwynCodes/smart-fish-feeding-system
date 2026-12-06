@@ -1,4 +1,4 @@
-    <?php
+<?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Farmer\DashboardController as FarmerDashboardController;
@@ -14,11 +14,45 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\SystemSettingController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\FarmerApplicationController;
+use App\Http\Controllers\Admin\FarmerApplicationController as AdminFarmerApplicationController;
+use App\Http\Controllers\PublicPageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+
+// Public Pages
+Route::get('/', [PublicPageController::class, 'home'])
+    ->name('home');
+
+Route::get('/how-it-works', [PublicPageController::class, 'howItWorks'])
+    ->name('pages.how-it-works');
+
+Route::get('/hardware-package', [PublicPageController::class, 'hardwarePackage'])
+    ->name('pages.hardware-package');
+
+Route::get('/pricing', [PublicPageController::class, 'pricing'])
+    ->name('pages.pricing');
+
+// Farmer Application
+Route::get('/apply', [FarmerApplicationController::class, 'create'])
+    ->name('applications.create');
+
+Route::post('/apply', [FarmerApplicationController::class, 'store'])
+    ->name('applications.store');
+
+Route::get('/application/submitted', function () {
+    return view('applications.submitted');
+})->name('applications.submitted');
+
+Route::get('/application/{application}/verify/{token}', [
+    FarmerApplicationController::class,
+    'verifyEmail',
+])->middleware('signed')->name('applications.verify');
+
+Route::get('/application/{application}/status', [
+    FarmerApplicationController::class,
+    'status',
+])->middleware('signed')->name('applications.status');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -66,6 +100,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('thresholds.update');
 
     // Alert Management
+    Route::delete('/alerts/resolved', [AlertController::class, 'clearResolved'])
+        ->name('alerts.clear-resolved');
+
     Route::get('/alerts', [AlertController::class, 'index'])
         ->name('alerts.index');
 
@@ -150,6 +187,19 @@ Route::middleware('auth')->group(function () {
 // Administrator Management
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
 
+        // Farmer Application Management
+    Route::get('/admin/applications', [AdminFarmerApplicationController::class, 'index'])
+        ->name('admin.applications.index');
+
+    Route::get('/admin/applications/{application}', [AdminFarmerApplicationController::class, 'show'])
+        ->name('admin.applications.show');
+
+    Route::post('/admin/applications/{application}/approve', [AdminFarmerApplicationController::class, 'approve'])
+        ->name('admin.applications.approve');
+
+    Route::post('/admin/applications/{application}/reject', [AdminFarmerApplicationController::class, 'reject'])
+        ->name('admin.applications.reject');
+
     // Audit Logs
     Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])
         ->name('admin.audit-logs.index');
@@ -161,7 +211,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::put('/admin/settings', [SystemSettingController::class, 'update'])
         ->name('admin.settings.update');
 
-        // User Management
+    // User Management
     Route::get('/admin/users', [UserController::class, 'index'])
         ->name('admin.users.index');
 
@@ -179,6 +229,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
 
     Route::patch('/admin/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])
         ->name('admin.users.toggle-status');
+
+    Route::delete('/ponds/{pond}', [PondController::class, 'destroy'])
+        ->name('ponds.destroy');
 });
 
 require __DIR__.'/auth.php';

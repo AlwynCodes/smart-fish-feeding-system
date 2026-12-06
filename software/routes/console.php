@@ -1,23 +1,14 @@
+
 <?php
 
-use App\Models\SystemSetting;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-// Sensor simulation scheduler.
+// Generate simulated sensor readings every 10 seconds.
 Schedule::command('sensors:simulate')
-    ->everyMinute()
-    ->when(function (): bool {
-        $simulationInterval = (int) SystemSetting::getValue(
-            'simulation_interval',
-            '1'
-        );
-
-        $simulationInterval = max(1, min(60, $simulationInterval));
-
-        return now()->minute % $simulationInterval === 0;
-    });
+    ->everyTenSeconds()
+    ->withoutOverlapping();
 
 // Automatic feeding schedule detection.
 Schedule::command('feedsense:process-feeding-schedules')

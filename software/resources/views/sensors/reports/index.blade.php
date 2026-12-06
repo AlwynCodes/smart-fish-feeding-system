@@ -1040,12 +1040,13 @@
                                     weight: '600'
                                 }
                             },
-
                             ticks: {
                                 color: '#8292A4',
                                 font: {
                                     size: 10
                                 }
+
+                                
                             },
 
                             grid: {
@@ -1071,6 +1072,8 @@
                                 font: {
                                     size: 10
                                 }
+
+                                
                             },
 
                             grid: {

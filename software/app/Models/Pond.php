@@ -17,6 +17,7 @@ class Pond extends Model
         'size_unit',
         'stocking_capacity',
         'description',
+        'image_path',
         'status',
     ];
 
@@ -60,4 +61,3 @@ class Pond extends Model
         return $this->hasMany(FeedingExecution::class);
     }
 }
-
