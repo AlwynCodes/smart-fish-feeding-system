@@ -2,7 +2,18 @@
 #include <ESP32Servo.h>
 #include <WiFi.h>
 #include <ArduinoOTA.h>
-#include "secrets.h"
+
+#if __has_include("secrets.h")
+#include "secrets.h"    
+#else
+// Keep serial feeding available when local Wi-Fi credentials are not configured.
+#ifndef WIFI_SSID
+#define WIFI_SSID ""
+#endif
+#ifndef WIFI_PASSWORD
+#define WIFI_PASSWORD ""
+#endif
+#endif
 
 // SG90 positional servo on the feeder gate. Adjust these angles to match the
 // actual closed/open positions of the mechanism without forcing the linkage.
