@@ -15,7 +15,6 @@ class FarmerPublicProfileController extends Controller
     {
         $viewer = $request->user();
 
-        // Only active farmers can access the farmer community.
         abort_unless(
             $viewer &&
             $viewer->isFarmer() &&
@@ -25,7 +24,6 @@ class FarmerPublicProfileController extends Controller
 
         $farmer->load('farmerProfile');
 
-        // Only active farmers with public profiles are accessible.
         abort_unless(
             $farmer->isFarmer() &&
             $farmer->is_active &&
@@ -35,7 +33,6 @@ class FarmerPublicProfileController extends Controller
 
         $profile = $farmer->farmerProfile;
 
-        // Count only active farmers with public profiles.
         $followersCount = $farmer->farmerFollowers()
             ->where('users.role', 'farmer')
             ->where('users.is_active', true)
@@ -52,17 +49,27 @@ class FarmerPublicProfileController extends Controller
             })
             ->count();
 
-        // Determine whether the logged-in farmer follows this farmer.
         $isFollowing = $viewer->followingFarmers()
             ->where('users.id', $farmer->id)
             ->exists();
+
+        // Retrieve only the pond explicitly selected by this farmer.
+        // The relationship ensures it belongs to the profile owner.
+        $featuredPond = null;
+
+        if ($profile->featured_pond_id) {
+            $featuredPond = $farmer->ponds()
+                ->whereKey($profile->featured_pond_id)
+                ->first();
+        }
 
         return view('farmers.public-profile', compact(
             'farmer',
             'profile',
             'followersCount',
             'followingCount',
-            'isFollowing'
+            'isFollowing',
+            'featuredPond'
         ));
     }
 }

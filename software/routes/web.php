@@ -22,6 +22,7 @@ use App\Http\Controllers\FarmerFollowController;
 use App\Http\Controllers\FarmerDiscoveryController;
 use App\Http\Controllers\FarmerConnectionsController;
 use App\Http\Controllers\FarmerPublicProfileController;
+use App\Http\Controllers\FarmerMessageController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -121,7 +122,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/farmers/{farmer}', [FarmerPublicProfileController::class, 'show'])
             ->whereNumber('farmer')
             ->name('farmers.show');
-    });
+
+                // Farmer Messaging
+        Route::post('/farmers/{farmer}/message', [
+            FarmerMessageController::class,
+            'startConversation',
+        ])->whereNumber('farmer')->name('farmers.message');
+
+        Route::get('/messages', [
+            FarmerMessageController::class,
+            'index',
+        ])->name('messages.index');
+
+        Route::get('/messages/{conversation}', [
+            FarmerMessageController::class,
+            'show',
+        ])->whereNumber('conversation')->name('messages.show');
+
+        Route::post('/messages/{conversation}/send', [
+            FarmerMessageController::class,
+            'store',
+        ])->whereNumber('conversation')->middleware('throttle:30,1')
+        ->name('messages.store');
+        });
 
     // Notification Management
     Route::get('/notifications', [NotificationController::class, 'index'])

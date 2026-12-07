@@ -21,6 +21,19 @@
 
     $navigationItems = [];
 
+    $unreadMessages = 0;
+
+    if ($user->isFarmer()) {
+        $unreadMessages = \App\Models\FarmerMessage::query()
+            ->whereNull('read_at')
+            ->where('sender_id', '!=', $user->id)
+            ->whereHas('conversation', function ($query) use ($user) {
+                $query->where('first_farmer_id', $user->id)
+                    ->orWhere('second_farmer_id', $user->id);
+            })
+            ->count();
+    }
+
     if ($user->isAdmin()) {
         $navigationItems[] = [
             'label' => 'Dashboard',
@@ -55,6 +68,14 @@
             'url' => route('farmer.dashboard'),
             'active' => request()->routeIs('farmer.dashboard'),
             'icon' => 'dashboard',
+        ];
+
+        $navigationItems[] = [
+            'label' => 'Messages',
+            'url' => route('messages.index'),
+            'active' => request()->routeIs('messages.*'),
+            'icon' => 'messages',
+            'unread' => $unreadMessages,
         ];
     }
 
@@ -192,6 +213,8 @@
 
     /* SIDEBAR NAVIGATION */
 
+    
+
     .fs-nav-label {
         padding: 25px 12px 10px;
         color: #91ABC4;
@@ -254,6 +277,21 @@
 
     .fs-sidebar-spacer {
         flex: 1;
+    }
+    
+        .fs-nav-count {
+        display: inline-flex;
+        min-width: 18px;
+        height: 18px;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #2585C7;
+        color: #FFFFFF;
+        font-size: 9px;
+        font-weight: 800;
     }
 
     /* SIDEBAR CONTROL CENTER */
@@ -892,6 +930,21 @@
                                     stroke-linejoin="round"
                                 >
                                     <path d="M4 3v7M7 3v7M4 7h3M5.5 10v11M15 3v18M15 3c3 2 4 5 4 8h-4"/>
+                                </svg>
+                                @break
+
+                                @case('messages')@case('messages')
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="20"
+                                    height="20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z"/>
                                 </svg>
                                 @break
 
@@ -1576,11 +1629,31 @@
                                     </svg>
                                     @break
 
+                                    @case('messages')
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        width="20"
+                                        height="20"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z"/>
+                                    </svg>
+                                    @break
+
                             @endswitch
 
                         </span>
 
                         <span>{{ $item['label'] }}</span>
+                        @if (($item['unread'] ?? 0) > 0)
+                        <span class="fs-nav-count">
+                            {{ $item['unread'] > 99 ? '99+' : $item['unread'] }}
+                        </span>
+                    @endif
 
                     </a>
 

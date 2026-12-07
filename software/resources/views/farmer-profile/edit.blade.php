@@ -543,6 +543,142 @@
                             </div>
                         </section>
 
+                        {{-- 4. FEATURED POND --}}
+                            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+                                <div class="border-b border-slate-100 px-6 py-5">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-[#2585C7]">
+                                        Farm Showcase
+                                    </p>
+
+                                    <h2 class="mt-1 text-lg font-bold text-[#142D4A]">
+                                        Featured Pond
+                                    </h2>
+
+                                    <p class="mt-1 text-sm text-slate-500">
+                                        Choose one of your registered fishponds to showcase on your public farmer profile.
+                                    </p>
+                                </div>
+
+                                <div class="space-y-5 p-6">
+
+                                    @if ($ponds->isNotEmpty())
+
+                                        <div>
+                                            <label for="featured_pond_id" class="mb-2 block text-sm font-semibold text-slate-700">
+                                                Select a pond to feature
+                                            </label>
+
+                                            <select
+                                                id="featured_pond_id"
+                                                name="featured_pond_id"
+                                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-[#142D4A] focus:border-[#2585C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                            >
+                                                <option value="">Do not feature a pond</option>
+
+                                                @foreach ($ponds as $pond)
+                                                    <option
+                                                        value="{{ $pond->id }}"
+                                                        @selected((string) old('featured_pond_id', $profile->featured_pond_id) === (string) $pond->id)
+                                                    >
+                                                        {{ $pond->pond_name }}
+                                                        @if ($pond->fish_species)
+                                                            — {{ $pond->fish_species }}
+                                                        @endif
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
+                                            @error('featured_pond_id')
+                                                <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
+
+                                            <p class="mt-2 text-xs leading-5 text-slate-400">
+                                                Selecting a different pond replaces your current featured pond.
+                                                Leaving this blank removes the showcase from your public profile.
+                                            </p>
+                                        </div>
+
+                                        <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                                            <div class="flex items-start gap-3">
+
+                                                <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-[#2585C7]">
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        width="19"
+                                                        height="19"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="1.8"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                    >
+                                                        <path d="M3 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+                                                        <path d="M3 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+                                                        <path d="M3 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+                                                    </svg>
+                                                </span>
+
+                                                <div>
+                                                    <p class="text-sm font-bold text-[#142D4A]">
+                                                        Your pond, your choice
+                                                    </p>
+
+                                                    <p class="mt-1 text-xs leading-5 text-slate-600">
+                                                        Only the pond you select will be showcased.
+                                                        Your exact pond location, sensor readings, alerts,
+                                                        thresholds, and private monitoring records will not be displayed.
+                                                    </p>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                    @else
+
+                                        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center">
+
+                                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2585C7]">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="23"
+                                                    height="23"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.8"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <path d="M3 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+                                                    <path d="M3 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+                                                    <path d="M3 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+                                                </svg>
+                                            </div>
+
+                                            <h3 class="mt-3 text-sm font-bold text-[#142D4A]">
+                                                No registered ponds yet
+                                            </h3>
+
+                                            <p class="mt-1 text-xs text-slate-500">
+                                                Register a fishpond first before featuring it on your public profile.
+                                            </p>
+
+                                            <a
+                                                href="{{ route('ponds.create') }}"
+                                                class="mt-4 inline-flex items-center justify-center rounded-xl bg-[#2585C7] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1D6FA8]"
+                                            >
+                                                Register a Pond
+                                            </a>
+
+                                        </div>
+
+                                    @endif
+
+                                </div>
+                            </section>
+
                         {{-- SAVE ACTIONS --}}
                         <div class="flex flex-col-reverse justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
 
