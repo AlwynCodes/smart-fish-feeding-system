@@ -17,6 +17,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FarmerApplicationController;
 use App\Http\Controllers\Admin\FarmerApplicationController as AdminFarmerApplicationController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\FarmerProfileController;
+use App\Http\Controllers\FarmerFollowController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -83,6 +85,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:farmer')->group(function () {
         Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])
             ->name('farmer.dashboard');
+
+        // Public Farmer Profile Management
+        Route::get('/farmer/profile/edit', [FarmerProfileController::class, 'edit'])
+            ->name('farmer-profile.edit');
+
+        Route::put('/farmer/profile', [FarmerProfileController::class, 'update'])
+            ->name('farmer-profile.update');
+
+        // Farmer Follow System
+        Route::post('/farmers/{farmer}/follow', [FarmerFollowController::class, 'store'])
+            ->whereNumber('farmer')
+            ->name('farmers.follow');
+
+        Route::delete('/farmers/{farmer}/follow', [FarmerFollowController::class, 'destroy'])
+            ->whereNumber('farmer')
+            ->name('farmers.unfollow');
     });
 
     // Notification Management
@@ -162,7 +180,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 
-// Profile Management
+// Profile Management (Private Account Settings)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
