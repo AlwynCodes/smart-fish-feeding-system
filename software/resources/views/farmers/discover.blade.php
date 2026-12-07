@@ -139,6 +139,7 @@
                             $displayName = $profile->display_name ?: $farmer->name;
                             $initial = strtoupper(substr($displayName, 0, 1));
                             $isFollowing = (bool) $farmer->is_followed_by_viewer;
+                            $publicProfileUrl = route('farmers.show', $farmer);
                         @endphp
 
                         <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
@@ -163,7 +164,13 @@
 
                                 {{-- PROFILE PHOTO AND FOLLOW BUTTON --}}
                                 <div class="-mt-11 flex items-end justify-between gap-3">
-                                    <div class="flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#142D4A] text-2xl font-bold text-white shadow-sm">
+
+                                    {{-- CLICKABLE PROFILE PHOTO --}}
+                                    <a
+                                        href="{{ $publicProfileUrl }}"
+                                        aria-label="View {{ $displayName }}'s public profile"
+                                        class="flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#142D4A] text-2xl font-bold text-white shadow-sm transition hover:ring-2 hover:ring-[#2585C7]"
+                                    >
                                         @if ($profile->profile_photo_path)
                                             <img
                                                 src="{{ asset('storage/' . $profile->profile_photo_path) }}"
@@ -173,8 +180,9 @@
                                         @else
                                             {{ $initial }}
                                         @endif
-                                    </div>
+                                    </a>
 
+                                    {{-- FOLLOW / UNFOLLOW --}}
                                     @if ($isFollowing)
                                         <form
                                             action="{{ route('farmers.unfollow', $farmer) }}"
@@ -212,8 +220,15 @@
 
                                 {{-- FARMER INFORMATION --}}
                                 <div class="mt-4">
+
+                                    {{-- CLICKABLE DISPLAY NAME --}}
                                     <h3 class="truncate text-lg font-bold text-[#142D4A]">
-                                        {{ $displayName }}
+                                        <a
+                                            href="{{ $publicProfileUrl }}"
+                                            class="transition hover:text-[#2585C7]"
+                                        >
+                                            {{ $displayName }}
+                                        </a>
                                     </h3>
 
                                     <p class="mt-1 truncate text-sm font-medium text-[#2585C7]">

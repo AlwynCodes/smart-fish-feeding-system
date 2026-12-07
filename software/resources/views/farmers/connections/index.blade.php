@@ -155,17 +155,22 @@
                             $initial = strtoupper(substr($displayName, 0, 1));
 
                             $isFollowing = (bool) $farmer->is_followed_by_viewer;
+
+                            $publicProfileUrl = route('farmers.show', $farmer);
                         @endphp
 
                         <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-6">
 
                             <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
 
-                                {{-- FARMER PROFILE PHOTO --}}
+                                {{-- CLICKABLE FARMER PROFILE PHOTO --}}
                                 <div class="flex flex-shrink-0 items-center gap-4">
 
-                                    <div class="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-blue-100 bg-[#142D4A] text-xl font-bold text-white">
-
+                                    <a
+                                        href="{{ $publicProfileUrl }}"
+                                        aria-label="View {{ $displayName }}'s public profile"
+                                        class="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-blue-100 bg-[#142D4A] text-xl font-bold text-white transition hover:ring-2 hover:ring-[#2585C7]"
+                                    >
                                         @if ($profile->profile_photo_path)
                                             <img
                                                 src="{{ asset('storage/' . $profile->profile_photo_path) }}"
@@ -175,13 +180,17 @@
                                         @else
                                             {{ $initial }}
                                         @endif
+                                    </a>
 
-                                    </div>
-
-                                    {{-- FARMER DETAILS --}}
+                                    {{-- FARMER DETAILS: MOBILE --}}
                                     <div class="min-w-0 sm:hidden">
                                         <h3 class="truncate text-base font-bold text-[#142D4A]">
-                                            {{ $displayName }}
+                                            <a
+                                                href="{{ $publicProfileUrl }}"
+                                                class="transition hover:text-[#2585C7]"
+                                            >
+                                                {{ $displayName }}
+                                            </a>
                                         </h3>
 
                                         <p class="mt-1 truncate text-sm text-[#2585C7]">
@@ -194,9 +203,15 @@
                                 {{-- FARMER INFORMATION --}}
                                 <div class="min-w-0 flex-1">
 
+                                    {{-- FARMER DETAILS: DESKTOP --}}
                                     <div class="hidden sm:block">
                                         <h3 class="truncate text-base font-bold text-[#142D4A]">
-                                            {{ $displayName }}
+                                            <a
+                                                href="{{ $publicProfileUrl }}"
+                                                class="transition hover:text-[#2585C7]"
+                                            >
+                                                {{ $displayName }}
+                                            </a>
                                         </h3>
 
                                         <p class="mt-1 truncate text-sm font-medium text-[#2585C7]">
