@@ -1,7 +1,9 @@
+
 @php
     $user = Auth::user();
 
     $unreadNotifications = $user->unreadNotifications()->count();
+
     $recentNotifications = $user->unreadNotifications()
         ->latest()
         ->take(5)
@@ -10,6 +12,15 @@
     $navigationItems = [];
 
     if ($user->isAdmin()) {
+
+        // Administrator Dashboard
+        $navigationItems[] = [
+            'label' => 'Dashboard',
+            'url' => route('admin.dashboard'),
+            'active' => request()->routeIs('admin.dashboard'),
+            'icon' => 'dashboard',
+        ];
+
         $navigationItems[] = [
             'label' => 'Users',
             'url' => route('admin.users.index'),
@@ -18,10 +29,10 @@
         ];
 
         $navigationItems[] = [
-        'label' => 'Applications',
-        'url' => route('admin.applications.index'),
-        'active' => request()->routeIs('admin.applications.*'),
-        'icon' => 'clipboard',
+            'label' => 'Applications',
+            'url' => route('admin.applications.index'),
+            'active' => request()->routeIs('admin.applications.*'),
+            'icon' => 'clipboard',
         ];
 
         $navigationItems[] = [
@@ -39,8 +50,7 @@
         'icon' => 'pond',
     ];
 
-    // Consolidated Sensors page:
-    // Uses the existing Thresholds page and its live monitoring features.
+    // Consolidated Sensors page
     $navigationItems[] = [
         'label' => 'Sensors',
         'url' => route('thresholds.index'),
@@ -125,7 +135,6 @@
         text-decoration: none;
     }
 
-    /* Logo container: transparent, no white tile */
     .fs-brand-mark {
         display: flex;
         align-items: center;
@@ -140,7 +149,6 @@
         box-shadow: none;
     }
 
-    /* White logo artwork */
     .fs-brand-mark img {
         display: block;
         width: 46px;
@@ -468,6 +476,7 @@
     }
 
     @media (max-width: 767px) {
+
         .fs-sidebar,
         .fs-topbar {
             display: none;
@@ -498,7 +507,6 @@
             font-weight: 750;
         }
 
-        /* Keep the dark logo on the white mobile topbar */
         .fs-mobile-brand img {
             width: 34px;
             height: 34px;
@@ -559,10 +567,15 @@
     }
 </style>
 
+
 <nav x-data="{ open: false, notificationOpen: false }"
      @keydown.escape.window="open = false; notificationOpen = false">
 
-    {{-- Desktop Sidebar --}}
+
+    {{-- ==========================================
+         DESKTOP SIDEBAR
+    =========================================== --}}
+
     <aside class="fs-sidebar">
 
         <a href="{{ route('dashboard') }}" class="fs-brand">
@@ -581,7 +594,9 @@
 
         </a>
 
+
         <div class="fs-nav-label">Main Menu</div>
+
 
         <div class="fs-nav-list">
 
@@ -595,72 +610,163 @@
 
                         @switch($item['icon'])
 
-                            @case('users')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+                            {{-- DASHBOARD ICON --}}
+                            @case('dashboard')
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
+                                    <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+                                    <rect x="13" y="3" width="8" height="5" rx="1.5"/>
+                                    <rect x="13" y="10" width="8" height="11" rx="1.5"/>
+                                    <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+
+                                </svg>
+
+                                @break
+
+
+                            {{-- USERS ICON --}}
+                            @case('users')
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
                                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                                     <circle cx="9" cy="7" r="4"/>
                                     <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+
                                 </svg>
+
                                 @break
 
+
+                            {{-- APPLICATIONS AND AUDIT LOGS ICON --}}
                             @case('clipboard')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
                                     <rect x="5" y="4" width="14" height="18" rx="2"/>
                                     <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>
+
                                 </svg>
+
                                 @break
 
+
+                            {{-- PONDS ICON --}}
                             @case('pond')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
                                     <path d="M3 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
                                     <path d="M3 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
                                     <path d="M3 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+
                                 </svg>
+
                                 @break
 
+
+                            {{-- SENSORS ICON --}}
                             @case('sensors')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
                                     <path d="M2 12h4l3-8 5 16 3-8h5"/>
+
                                 </svg>
+
                                 @break
 
+
+                            {{-- SLIDERS ICON --}}
                             @case('sliders')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
                                     <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>
+
                                 </svg>
+
                                 @break
 
+
+                            {{-- ALERTS ICON --}}
                             @case('alerts')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
                                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
                                 </svg>
+
                                 @break
 
+
+                            {{-- FEEDING ICON --}}
                             @case('feeding')
-                                <svg viewBox="0 0 24 24" width="20" height="20"
-                                     fill="none" stroke="currentColor"
-                                     stroke-width="1.7" stroke-linecap="round"
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
                                      stroke-linejoin="round">
+
                                     <path d="M4 3v7M7 3v7M4 7h3M5.5 10v11M15 3v18M15 3c3 2 4 5 4 8h-4"/>
+
                                 </svg>
+
                                 @break
 
                         @endswitch
@@ -675,15 +781,25 @@
 
         </div>
 
+
         <div class="fs-sidebar-spacer"></div>
 
+
+        {{-- Sidebar Control Center --}}
         <div class="fs-sidebar-note">
-            <div class="fs-sidebar-note-title">FeedSense Control Center</div>
+
+            <div class="fs-sidebar-note-title">
+                FeedSense Control Center
+            </div>
+
             <div class="fs-sidebar-note-text">
                 Monitor pond conditions and manage feeding operations from one place.
             </div>
+
         </div>
 
+
+        {{-- Sidebar Account --}}
         <div class="fs-sidebar-account">
 
             <div class="fs-avatar">
@@ -691,25 +807,41 @@
             </div>
 
             <div style="min-width:0; flex:1;">
-                <div class="fs-account-name">{{ $user->name }}</div>
+
+                <div class="fs-account-name">
+                    {{ $user->name }}
+                </div>
+
                 <div class="fs-account-role">
                     {{ $user->isAdmin() ? 'Administrator' : 'Farmer' }}
                 </div>
+
             </div>
 
         </div>
 
     </aside>
 
-    {{-- Desktop Top Utility Bar --}}
+
+    {{-- ==========================================
+         DESKTOP TOP UTILITY BAR
+    =========================================== --}}
+
     <div class="fs-topbar">
 
         <div>
-            <div class="fs-topbar-eyebrow">FeedSense Workspace</div>
-            <div class="fs-topbar-title">Aquaculture Management System</div>
+            <div class="fs-topbar-eyebrow">
+                FeedSense Workspace
+            </div>
+
+            <div class="fs-topbar-title">
+                Aquaculture Management System
+            </div>
         </div>
 
+
         <div class="fs-topbar-actions">
+
 
             {{-- Notification Dropdown --}}
             <div class="relative">
@@ -722,33 +854,50 @@
                         :aria-expanded="notificationOpen.toString()">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
-                         width="19" height="19" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor"
-                         stroke-width="1.7" stroke-linecap="round"
+                         width="19"
+                         height="19"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
                          stroke-linejoin="round">
+
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
                     </svg>
 
                     @if ($unreadNotifications > 0)
+
                         <span class="fs-notification-count">
                             {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
                         </span>
+
                     @endif
 
                 </button>
 
+
+                {{-- Notification Panel --}}
                 <div x-cloak
                      x-show="notificationOpen"
                      x-transition.origin.top.right
                      class="fs-dropdown absolute right-0 mt-3 z-50"
                      style="width: 370px; max-width: calc(100vw - 2rem);">
 
+
                     <div class="fs-dropdown-heading">
-                        <div class="fs-dropdown-title">Notifications</div>
+
+                        <div class="fs-dropdown-title">
+                            Notifications
+                        </div>
+
                         <div class="fs-dropdown-subtitle">
                             {{ $unreadNotifications }} unread
                         </div>
+
                     </div>
+
 
                     <div style="max-height: 330px; overflow-y: auto;">
 
@@ -758,6 +907,7 @@
                                 $data = $notification->data;
                                 $severity = $data['severity'] ?? 'warning';
                             @endphp
+
 
                             <div class="fs-notification-item">
 
@@ -789,6 +939,7 @@
 
                             </div>
 
+
                         @empty
 
                             <div style="padding:28px 18px;text-align:center;color:#718399;font-size:12px;">
@@ -798,6 +949,7 @@
                         @endforelse
 
                     </div>
+
 
                     <div style="padding:12px 17px;border-top:1px solid #EDF2F7;text-align:center;">
 
@@ -811,6 +963,7 @@
                 </div>
 
             </div>
+
 
             {{-- Account Dropdown --}}
             <x-dropdown align="right" width="48">
@@ -835,17 +988,22 @@
 
                         </span>
 
-                        <svg width="14" height="14" viewBox="0 0 20 20"
+                        <svg width="14"
+                             height="14"
+                             viewBox="0 0 20 20"
                              fill="currentColor"
                              style="color:#8394A6;flex:0 0 auto;">
+
                             <path fill-rule="evenodd"
                                   d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.032l-4.25 4.51a.75.75 0 0 1-1.09 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z"
                                   clip-rule="evenodd"/>
+
                         </svg>
 
                     </button>
 
                 </x-slot>
+
 
                 <x-slot name="content">
 
@@ -861,6 +1019,7 @@
                             onclick="event.preventDefault(); this.closest('form').submit();">
                             Log Out
                         </x-dropdown-link>
+
                     </form>
 
                 </x-slot>
@@ -871,18 +1030,22 @@
 
     </div>
 
-    {{-- Mobile Top Bar --}}
+
+    {{-- ==========================================
+         MOBILE TOP BAR
+    =========================================== --}}
+
     <div class="fs-mobile-bar">
 
         <div class="fs-mobile-brand">
 
-            {{-- Dark logo retained because the mobile bar is white --}}
             <img src="{{ asset('images/feedsense-logo.webp') }}"
                  alt="FeedSense logo">
 
             <span>FeedSense</span>
 
         </div>
+
 
         <div class="fs-mobile-actions">
 
@@ -891,20 +1054,29 @@
                aria-label="Notifications">
 
                 <svg xmlns="http://www.w3.org/2000/svg"
-                     width="19" height="19" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="1.7" stroke-linecap="round"
+                     width="19"
+                     height="19"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
                      stroke-linejoin="round">
+
                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
                 </svg>
 
                 @if ($unreadNotifications > 0)
+
                     <span class="fs-notification-count">
                         {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
                     </span>
+
                 @endif
 
             </a>
+
 
             <button type="button"
                     class="fs-icon-button"
@@ -912,10 +1084,16 @@
                     aria-label="Open navigation menu">
 
                 <svg xmlns="http://www.w3.org/2000/svg"
-                     width="20" height="20" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round">
+                     width="20"
+                     height="20"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round">
+
                     <path d="M4 6h16M4 12h16M4 18h16"/>
+
                 </svg>
 
             </button>
@@ -924,13 +1102,21 @@
 
     </div>
 
-    {{-- Mobile Slide-out Navigation --}}
+
+    {{-- ==========================================
+         MOBILE SLIDE-OUT NAVIGATION
+    =========================================== --}}
+
     <div class="fs-mobile-drawer"
          x-cloak
          x-show="open"
          x-transition.opacity>
 
-        <div class="fs-mobile-backdrop" @click="open = false"></div>
+
+        <div class="fs-mobile-backdrop"
+             @click="open = false">
+        </div>
+
 
         <aside class="fs-mobile-panel"
                x-transition:enter="transition ease-out duration-200"
@@ -939,6 +1125,7 @@
                x-transition:leave="transition ease-in duration-150"
                x-transition:leave-start="translate-x-0"
                x-transition:leave-end="-translate-x-full">
+
 
             {{-- Mobile Drawer Branding --}}
             <div style="display:flex;align-items:center;justify-content:space-between;padding:0 8px 21px;border-bottom:1px solid rgba(255,255,255,.11);">
@@ -963,22 +1150,33 @@
 
                 </a>
 
+
                 <button type="button"
                         class="fs-mobile-close"
                         @click="open = false"
                         aria-label="Close navigation menu">
 
-                    <svg width="18" height="18" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round">
+                    <svg width="18"
+                         height="18"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round">
+
                         <path d="m18 6-12 12M6 6l12 12"/>
+
                     </svg>
 
                 </button>
 
             </div>
 
-            <div class="fs-nav-label">Main Menu</div>
+
+            <div class="fs-nav-label">
+                Main Menu
+            </div>
+
 
             <div class="fs-nav-list">
 
@@ -992,72 +1190,163 @@
 
                             @switch($item['icon'])
 
-                                @case('users')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+                                {{-- DASHBOARD ICON --}}
+                                @case('dashboard')
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
+                                        <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+                                        <rect x="13" y="3" width="8" height="5" rx="1.5"/>
+                                        <rect x="13" y="10" width="8" height="11" rx="1.5"/>
+                                        <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+
+                                    </svg>
+
+                                    @break
+
+
+                                {{-- USERS ICON --}}
+                                @case('users')
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+
                                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                                         <circle cx="9" cy="7" r="4"/>
                                         <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+
                                     </svg>
+
                                     @break
 
+
+                                {{-- APPLICATIONS AND AUDIT LOGS ICON --}}
                                 @case('clipboard')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
                                         <rect x="5" y="4" width="14" height="18" rx="2"/>
                                         <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>
+
                                     </svg>
+
                                     @break
 
+
+                                {{-- PONDS ICON --}}
                                 @case('pond')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
                                         <path d="M3 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
                                         <path d="M3 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
                                         <path d="M3 18c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
+
                                     </svg>
+
                                     @break
 
+
+                                {{-- SENSORS ICON --}}
                                 @case('sensors')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
                                         <path d="M2 12h4l3-8 5 16 3-8h5"/>
+
                                     </svg>
+
                                     @break
 
+
+                                {{-- SLIDERS ICON --}}
                                 @case('sliders')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
                                         <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>
+
                                     </svg>
+
                                     @break
 
+
+                                {{-- ALERTS ICON --}}
                                 @case('alerts')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
                                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+
                                     </svg>
+
                                     @break
 
+
+                                {{-- FEEDING ICON --}}
                                 @case('feeding')
-                                    <svg viewBox="0 0 24 24" width="20" height="20"
-                                         fill="none" stroke="currentColor"
-                                         stroke-width="1.7" stroke-linecap="round"
+
+                                    <svg viewBox="0 0 24 24"
+                                         width="20"
+                                         height="20"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.7"
+                                         stroke-linecap="round"
                                          stroke-linejoin="round">
+
                                         <path d="M4 3v7M7 3v7M4 7h3M5.5 10v11M15 3v18M15 3c3 2 4 5 4 8h-4"/>
+
                                     </svg>
+
                                     @break
 
                             @endswitch
@@ -1072,8 +1361,11 @@
 
             </div>
 
+
             <div class="fs-sidebar-spacer"></div>
 
+
+            {{-- Mobile Account --}}
             <div class="fs-sidebar-account">
 
                 <div class="fs-avatar">
@@ -1094,6 +1386,8 @@
 
             </div>
 
+
+            {{-- Mobile Profile and Logout --}}
             <div style="padding:12px 8px 0;display:flex;gap:15px;">
 
                 <a href="{{ route('profile.edit') }}"
@@ -1102,12 +1396,14 @@
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}">
+
                     @csrf
 
                     <button type="submit"
                             style="padding:0;border:0;color:#C6D6E5;background:transparent;font-size:11px;">
                         Log Out
                     </button>
+
                 </form>
 
             </div>

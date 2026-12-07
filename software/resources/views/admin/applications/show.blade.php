@@ -90,7 +90,6 @@
         .status-approved { background: #DDF5E7; color: #197044; }
         .status-rejected { background: #FCE3E3; color: #A52B2B; }
 
-
         .application-section-title {
             font-size: 17px;
             font-weight: 750;

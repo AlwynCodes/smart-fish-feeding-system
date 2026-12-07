@@ -6,7 +6,15 @@
 #include <PubSubClient.h>
 #include <ArduinoOTA.h>
 #include <NimBLEDevice.h>
+#if __has_include("secrets.h")
 #include "secrets.h"
+#else
+// Keep local serial and Bluetooth feeding available before credentials are configured.
+constexpr char WIFI_SSID[] = "";
+constexpr char WIFI_PASSWORD[] = "";
+constexpr char MQTT_USERNAME[] = "";
+constexpr char MQTT_PASSWORD[] = "";
+#endif
 #include "emqx_root_ca.h"
 #include <time.h>
 #include <cstring>

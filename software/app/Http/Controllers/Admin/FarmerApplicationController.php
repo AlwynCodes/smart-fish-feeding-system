@@ -187,14 +187,13 @@ class FarmerApplicationController extends Controller
             : $response->with('warning', 'The application was rejected, but the notification email could not be sent. Check your mail configuration and application logs.');
     }
 
-
     /**
      * Check whether an application can still be reviewed.
      */
-        private function canReview(FarmerApplicationModel $application): bool
-        {
-            return $application->status === FarmerApplicationModel::STATUS_PENDING;
-        }
+    private function canReview(FarmerApplicationModel $application): bool
+    {
+        return $application->status === FarmerApplicationModel::STATUS_PENDING;
+    }
 
     /**
      * Send an application decision email with a secure status link.

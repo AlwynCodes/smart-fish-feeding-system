@@ -16,12 +16,22 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FarmerApplicationController;
 use App\Http\Controllers\Admin\FarmerApplicationController as AdminFarmerApplicationController;
+use App\Http\Controllers\PublicPageController;
 use Illuminate\Support\Facades\Route;
 
+
 // Public Pages
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+Route::get('/', [PublicPageController::class, 'home'])
+    ->name('home');
+
+Route::get('/how-it-works', [PublicPageController::class, 'howItWorks'])
+    ->name('pages.how-it-works');
+
+Route::get('/hardware-package', [PublicPageController::class, 'hardwarePackage'])
+    ->name('pages.hardware-package');
+
+Route::get('/pricing', [PublicPageController::class, 'pricing'])
+    ->name('pages.pricing');
 
 // Farmer Application
 Route::get('/apply', [FarmerApplicationController::class, 'create'])

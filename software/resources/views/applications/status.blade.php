@@ -1,3 +1,4 @@
+
 @extends('layouts.public')
 
 @section('title', 'Application Status | FeedSense')
@@ -151,6 +152,7 @@
                                 ✓
                             @endif
                         </div>
+
                         <div>
                             <p class="font-semibold text-gray-900">
                                 Administrator Review
@@ -195,14 +197,8 @@
                 </div>
 
             </div>
-                @if ($application->status === 'rejected' && $application->admin_notes)
-                    <div class="border-t border-red-200 bg-red-50 p-6 sm:p-8">
-                        <h3 class="font-semibold text-red-900">
-                            Administrator's Note
-                        </h3>
-                        <p class="mt-2 whitespace-pre-line text-sm text-red-800">{{ $application->admin_notes }}</p>
-                    </div>
-                @endif
+
+            @if ($application->status === 'rejected' && $application->admin_notes)
                 <div class="border-t border-red-200 bg-red-50 p-6 sm:p-8">
                     <h3 class="font-semibold text-red-900">
                         Administrator's Note

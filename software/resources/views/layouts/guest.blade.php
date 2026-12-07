@@ -4,7 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="{{ asset('images/feedsense-logo-white.png') }}?v=2">
+
+    <link rel="icon" type="image/png"
+          href="{{ asset('images/feedsense-logo-white.png') }}?v=2">
+
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'FeedSense') }} | Aquaculture Management</title>
@@ -73,8 +76,6 @@
             margin-bottom: 25px;
         }
 
-
-
         .guest-logo {
             width: 110px;
             height: 110px;
@@ -88,18 +89,21 @@
             overflow: hidden;
         }
 
-     .guest-logo img {
+        /* FeedSense blue logo */
+        .guest-logo img,
+        .guest-logo svg {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: brightness(0);
-            mix-blend-mode: multiply;
+
+            filter: brightness(0) saturate(100%)
+                    invert(44%) sepia(90%) saturate(1300%)
+                    hue-rotate(174deg) brightness(91%) contrast(90%);
         }
 
-
-
         .guest-brand-name {
-            color: #142D4A;
+            color: #2585C7;
             font-size: 27px;
             font-weight: 800;
             letter-spacing: -.8px;
@@ -284,21 +288,26 @@
 
 <body>
     <main class="guest-page">
+
         <div class="guest-decoration one"></div>
         <div class="guest-decoration two"></div>
 
         <div class="guest-wrapper">
 
             <div class="guest-brand">
+
                 <div class="guest-logo">
                     <x-application-logo />
                 </div>
 
-                <div class="guest-brand-name">FeedSense</div>
+                <div class="guest-brand-name">
+                    FeedSense
+                </div>
 
                 <div class="guest-brand-subtitle">
                     Aquaculture Management System
                 </div>
+
             </div>
 
             <section class="guest-card">
@@ -311,6 +320,7 @@
             </footer>
 
         </div>
+
     </main>
 </body>
 </html>
