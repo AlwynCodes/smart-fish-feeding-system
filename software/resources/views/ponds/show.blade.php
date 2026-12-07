@@ -163,6 +163,32 @@
 
         .pond-profile-content { padding: 27px; }
 
+        .pond-detail-photo-wrapper {
+            margin-bottom: 26px;
+        }
+
+        .pond-detail-photo {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            border-radius: 13px;
+            border: 1px solid #DFE8F1;
+        }
+
+        .pond-detail-photo-placeholder {
+            display: flex;
+            width: 100%;
+            min-height: 190px;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #C8D8E6;
+            border-radius: 13px;
+            background: #F5F9FD;
+            color: #718399;
+            font-size: 13px;
+        }
+
         .pond-section-heading {
             margin: 0 0 17px;
             color: var(--fs-navy);
@@ -288,6 +314,21 @@
                 </div>
 
                 <div class="pond-profile-content">
+
+                    <div class="pond-detail-photo-wrapper">
+                        @if($pond->image_path)
+                            <img
+                                src="{{ asset('storage/' . $pond->image_path) }}"
+                                alt="Photo of {{ $pond->pond_name }}"
+                                class="pond-detail-photo"
+                            >
+                        @else
+                            <div class="pond-detail-photo-placeholder">
+                                No pond photo uploaded
+                            </div>
+                        @endif
+                    </div>
+
                     <h3 class="pond-section-heading">Pond Information</h3>
 
                     <div class="pond-information-grid">

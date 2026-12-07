@@ -292,6 +292,28 @@
             font-size: 11px;
             font-weight: 750;
         }
+        .alerts-table-header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .alerts-button-danger {
+            color: #a33e48;
+            background: #fff2f2;
+            border-color: #f2d1d4;
+        }
+
+        .alerts-button-danger:hover {
+            background: #ffe5e6;
+        }
+
+        .alerts-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
 
         .alerts-table-wrap { width: 100%; overflow-x: auto; }
         .alerts-table {
@@ -534,13 +556,41 @@
 
             {{-- Alerts table --}}
             <section class="alerts-panel">
-                <div class="alerts-table-header">
-                    <div>
-                        <h2 class="alerts-panel-title">Alert Records</h2>
-                        <p class="alerts-panel-description">Showing {{ $alerts->count() }} of {{ $alerts->total() }} matching alerts.</p>
-                    </div>
-                    <span class="alerts-record-count">{{ $alerts->total() }} Records</span>
-                </div>
+
+<div class="alerts-table-header">
+    <div>
+        <h2 class="alerts-panel-title">Alert Records</h2>
+        <p class="alerts-panel-description">
+            Showing {{ $alerts->count() }} of {{ $alerts->total() }} matching alerts.
+        </p>
+    </div>
+
+            <div class="alerts-table-header-actions">
+                <span class="alerts-record-count">
+                    {{ $alerts->total() }} Records
+                </span>
+
+                @if (auth()->user()->isAdmin() || auth()->user()->isFarmer())
+                    <form
+                        method="POST"
+                        action="{{ route('alerts.clear-resolved') }}"
+                        onsubmit="return confirm('Are you sure you want to permanently delete all resolved alerts you are authorized to manage? Active and acknowledged alerts will remain untouched.')"
+                    >
+                        @csrf
+                        @method('DELETE')
+
+                        <button
+                            type="submit"
+                            class="alerts-button alerts-button-danger"
+                            {{ ($stats['resolved'] ?? 0) < 1 ? 'disabled' : '' }}
+                        >
+                            Clear Resolved Alerts
+                        </button>
+                    </form>
+                @endif
+            </div>
+        </div>
+
 
                 @if ($alerts->count() > 0)
                     <div class="alerts-table-wrap">

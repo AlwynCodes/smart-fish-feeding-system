@@ -45,9 +45,55 @@
 
         .feeding-actions {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             flex-wrap: wrap;
             gap: 10px;
+        }
+
+        /* Stack Record Feeding and Reports buttons vertically */
+        /* Equal button widths */
+        .feeding-actions > .feeding-btn-primary,
+        .feeding-action-stack {
+            width: 212px;
+            flex: 0 0 212px;
+        }
+
+        .feeding-action-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feeding-action-stack .feeding-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 700px) {
+            .feeding-actions > .feeding-btn-primary,
+            .feeding-action-stack {
+                width: auto;
+                flex: 1 1 0;
+                min-width: 0;
+            }
+
+            .feeding-actions > .feeding-btn-primary {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .feeding-actions > .feeding-btn-primary,
+            .feeding-action-stack {
+                width: 100%;
+                flex: none;
+            }
+}
+
+        .feeding-action-stack .feeding-btn {
+            width: 100%;
+            justify-content: center;
         }
 
         .feeding-btn {
@@ -62,6 +108,7 @@
             font-weight: 650;
             transition: all 0.2s ease;
             border: 1px solid transparent;
+            white-space: nowrap;
         }
 
         .feeding-btn-primary {
@@ -89,6 +136,7 @@
         .feeding-btn svg {
             width: 17px;
             height: 17px;
+            flex-shrink: 0;
         }
 
         .feeding-notice {
@@ -217,6 +265,7 @@
             font-weight: 650;
             padding: 7px 11px;
             border-radius: 8px;
+            white-space: nowrap;
         }
 
         .feeding-table-wrapper {
@@ -422,12 +471,25 @@
 
             .feeding-actions {
                 width: 100%;
+                align-items: stretch;
             }
 
             .feeding-btn {
-                flex: 1;
                 font-size: 12px;
                 padding: 11px 12px;
+            }
+
+            .feeding-actions > .feeding-btn-primary {
+                flex: 1;
+            }
+
+            .feeding-action-stack {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .feeding-action-stack .feeding-btn {
+                width: 100%;
             }
 
             .feeding-overview {
@@ -456,6 +518,18 @@
             .feeding-overview {
                 grid-template-columns: 1fr;
             }
+
+            .feeding-actions {
+                flex-direction: column;
+            }
+
+            .feeding-action-stack {
+                width: 100%;
+            }
+
+            .feeding-actions > .feeding-btn-primary {
+                width: 100%;
+            }
         }
     </style>
 
@@ -463,6 +537,7 @@
 
         {{-- Page Heading --}}
         <div class="feeding-header">
+
             <div>
                 <div class="feeding-eyebrow">FEEDING OPERATIONS</div>
 
@@ -473,24 +548,49 @@
                 </p>
             </div>
 
+            {{-- Top Actions --}}
             <div class="feeding-actions">
+
+                {{-- Create Schedule --}}
                 <a href="{{ route('feeding.schedules.create') }}"
                    class="feeding-btn feeding-btn-primary">
+
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2" stroke-linecap="round">
                         <path d="M12 5v14M5 12h14"/>
                     </svg>
+
                     Create Schedule
                 </a>
 
-                <a href="{{ route('feeding.records.create') }}"
-                   class="feeding-btn feeding-btn-secondary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
-                    Record Feeding
-                </a>
+                {{-- Record Feeding and Reports: Vertical Stack --}}
+                <div class="feeding-action-stack">
+
+                    <a href="{{ route('feeding.records.create') }}"
+                       class="feeding-btn feeding-btn-secondary">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+
+                        Record Feeding
+                    </a>
+
+                    <a href="{{ route('feeding.reports.index') }}"
+                       class="feeding-btn feeding-btn-secondary">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18"/>
+                            <path d="m7 14 4-4 4 3 5-7"/>
+                        </svg>
+
+                        Feeding Reports &amp; Analytics
+                    </a>
+
+                </div>
+
             </div>
         </div>
 
@@ -600,8 +700,10 @@
         <div class="feeding-panel">
 
             <div class="feeding-panel-header">
+
                 <div>
                     <h2 class="feeding-panel-title">Feeding Schedules</h2>
+
                     <p class="feeding-panel-description">
                         View and manage your planned feeding activities.
                     </p>
@@ -610,10 +712,12 @@
                 <span class="feeding-record-count">
                     {{ $schedules->count() }} Schedules
                 </span>
+
             </div>
 
             <div class="feeding-table-wrapper">
                 <table class="feeding-table">
+
                     <thead>
                         <tr>
                             <th>Schedule</th>
@@ -630,6 +734,7 @@
                     <tbody>
                         @forelse($schedules as $schedule)
                             <tr>
+
                                 <td class="feeding-primary-text">
                                     {{ $schedule->schedule_name }}
                                 </td>
@@ -668,6 +773,7 @@
 
                                 <td>
                                     <div class="feeding-row-actions">
+
                                         <a href="{{ route('feeding.schedules.edit', $schedule) }}"
                                            class="feeding-action-edit">
                                             Edit
@@ -684,13 +790,16 @@
                                                 Delete
                                             </button>
                                         </form>
+
                                     </div>
                                 </td>
+
                             </tr>
 
                         @empty
                             <tr>
                                 <td colspan="8" class="feeding-empty">
+
                                     <div class="feeding-empty-icon">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -704,18 +813,23 @@
                                     </span>
 
                                     Create your first schedule to organize your pond's feeding activities.
+
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
+
                 </table>
             </div>
+
         </div>
 
         {{-- Feeding History --}}
         <div class="feeding-panel">
 
+            {{-- Feeding History Header --}}
             <div class="feeding-panel-header">
+
                 <div>
                     <h2 class="feeding-panel-title">Feeding History</h2>
 
@@ -727,10 +841,13 @@
                 <span class="feeding-record-count">
                     {{ $records->total() }} Records
                 </span>
+
             </div>
 
+            {{-- Feeding History Table --}}
             <div class="feeding-table-wrapper">
                 <table class="feeding-table">
+
                     <thead>
                         <tr>
                             <th>Pond</th>
@@ -745,6 +862,7 @@
                     <tbody>
                         @forelse($records as $record)
                             <tr>
+
                                 <td class="feeding-primary-text">
                                     {{ $record->pond->pond_name }}
                                 </td>
@@ -770,11 +888,13 @@
                                 <td>
                                     {{ $record->recordedBy->name ?? 'System' }}
                                 </td>
+
                             </tr>
 
                         @empty
                             <tr>
                                 <td colspan="6" class="feeding-empty">
+
                                     <div class="feeding-empty-icon">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -788,10 +908,12 @@
                                     </span>
 
                                     Your recorded feeding activities will appear here.
+
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
+
                 </table>
             </div>
 

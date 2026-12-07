@@ -314,7 +314,7 @@
                     </div>
                 </div>
 
-                <form action="{{ route('ponds.store') }}" method="POST" class="pond-create-form">
+                <form action="{{ route('ponds.store') }}" method="POST" class="pond-create-form" enctype="multipart/form-data">
                     @csrf
 
                     <section class="pond-create-section">
@@ -404,6 +404,45 @@
                         </div>
                     </section>
 
+                    <section class="pond-create-section">
+                        <h3 class="pond-create-section-title">Pond Photo</h3>
+
+                        <div class="pond-create-grid">
+                            <div class="pond-create-field pond-create-field-full">
+                                <label for="image" class="pond-create-label">
+                                    Upload Pond Image
+                                </label>
+
+                                <input
+                                    id="image"
+                                    type="file"
+                                    name="image"
+                                    class="pond-create-input"
+                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                >
+
+                                <p style="margin: 7px 0 0; color: #718399; font-size: 12px;">
+                                    Supported formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+                                </p>
+
+                                @error('image')
+                                    <p class="pond-create-error">{{ $message }}</p>
+                                @enderror
+
+                                <div id="pond-image-preview-container" style="display: none; margin-top: 15px;">
+                                    <p class="pond-create-label">Image Preview</p>
+
+                                    <img
+                                        id="pond-image-preview"
+                                        src=""
+                                        alt="Selected pond preview"
+                                        style="width: 100%; max-width: 380px; height: 210px; object-fit: cover; border-radius: 12px; border: 1px solid #dfe8f1;"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
                     <input type="hidden" name="status" value="active">
 
                     <div class="pond-create-actions">
@@ -419,4 +458,45 @@
             </div>
         </div>
     </div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const imageInput = document.getElementById('image');
+        const previewContainer = document.getElementById('pond-image-preview-container');
+        const previewImage = document.getElementById('pond-image-preview');
+
+        if (!imageInput || !previewContainer || !previewImage) {
+            return;
+        }
+
+        imageInput.addEventListener('change', function () {
+            const file = this.files[0];
+
+            if (!file) {
+                previewImage.src = '';
+                previewContainer.style.display = 'none';
+                return;
+            }
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+                alert('Please select a JPG, PNG, or WEBP image smaller than 5 MB.');
+                this.value = '';
+                previewImage.src = '';
+                previewContainer.style.display = 'none';
+                return;
+            }
+
+            previewImage.src = URL.createObjectURL(file);
+            previewContainer.style.display = 'block';
+        });
+    });
+</script>
+
 </x-app-layout>

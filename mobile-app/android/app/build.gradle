@@ -1,0 +1,25 @@
+plugins {
+    id 'com.android.application'
+}
+
+def localSettings = new Properties()
+def localSettingsFile = rootProject.file('local.properties')
+if (localSettingsFile.exists()) localSettingsFile.withInputStream { localSettings.load(it) }
+def configuredUrl = localSettings.getProperty('FEEDSENSE_WEB_URL', 'https://feedsense.example.com/dashboard')
+def feedsenseUrl = providers.gradleProperty('FEEDSENSE_WEB_URL').orElse(configuredUrl).get()
+
+android {
+    namespace 'com.feedsense.mobile'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.feedsense.mobile'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'WEB_APP_URL', '"' + feedsenseUrl.replace('\\', '\\\\').replace('"', '\\"') + '"'
+    }
+
+    buildFeatures { buildConfig true }
+}
