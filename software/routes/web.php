@@ -21,6 +21,7 @@ use App\Http\Controllers\FarmerProfileController;
 use App\Http\Controllers\FarmerFollowController;
 use App\Http\Controllers\FarmerDiscoveryController;
 use App\Http\Controllers\FarmerConnectionsController;
+use App\Http\Controllers\FarmerPublicProfileController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -116,6 +117,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/farmers/following', [FarmerConnectionsController::class, 'following'])
             ->name('farmers.following');
+        // Public Farmer Profiles
+        Route::get('/farmers/{farmer}', [FarmerPublicProfileController::class, 'show'])
+            ->whereNumber('farmer')
+            ->name('farmers.show');
     });
 
     // Notification Management
