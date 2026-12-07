@@ -20,6 +20,7 @@ use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\FarmerProfileController;
 use App\Http\Controllers\FarmerFollowController;
 use App\Http\Controllers\FarmerDiscoveryController;
+use App\Http\Controllers\FarmerConnectionsController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -84,9 +85,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::middleware('role:farmer')->group(function () {
+
+        // Farmer Dashboard
         Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])
             ->name('farmer.dashboard');
-
 
         // Public Farmer Profile Management
         Route::get('/farmer/profile/edit', [FarmerProfileController::class, 'edit'])
@@ -103,10 +105,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/farmers/{farmer}/follow', [FarmerFollowController::class, 'destroy'])
             ->whereNumber('farmer')
             ->name('farmers.unfollow');
-            
-            // Farmer Community - Discover Farmers
+
+        // Farmer Search
         Route::get('/farmers/discover', [FarmerDiscoveryController::class, 'index'])
             ->name('farmers.discover');
+
+        // Farmer Followers and Following
+        Route::get('/farmers/followers', [FarmerConnectionsController::class, 'followers'])
+            ->name('farmers.followers');
+
+        Route::get('/farmers/following', [FarmerConnectionsController::class, 'following'])
+            ->name('farmers.following');
     });
 
     // Notification Management
