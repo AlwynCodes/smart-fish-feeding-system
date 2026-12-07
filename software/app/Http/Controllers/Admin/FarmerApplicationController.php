@@ -110,10 +110,11 @@ class FarmerApplicationController extends Controller
             'Your FeedSense application has been approved',
             "Good news, {$application->name}!\n\n"
                 . "Your FeedSense application for {$application->farm_name} has been approved.\n\n"
-                . "Your application is approved, but payment, hardware fulfillment, installation, and account activation are still pending. "
-                . "You will receive further instructions about the next steps.\n\n"
-                . "You do not need to create an account yet.\n\n"
-                . "You can check your application status using the link below:"
+                . "You can now create your FeedSense account, even if your payment has not yet been processed.\n\n"
+                . "Please use the secure account creation link below to set your password.\n\n"
+                . "Important: Creating your account does not activate it. Your account will remain inactive until your payment is verified by the FeedSense team. Hardware fulfillment and installation will also remain pending until the required steps are completed.\n\n"
+                . "After your account has been created, you will receive further instructions from FeedSense regarding payment and installation.",
+            'applications.account.create'
         );
 
         $response = redirect()
@@ -121,7 +122,7 @@ class FarmerApplicationController extends Controller
             ->with('success', 'Farmer application approved successfully.');
 
         return $emailSent
-            ? $response->with('email_notice', 'An approval email was sent to the applicant.')
+            ? $response->with('email_notice', 'An account creation email was sent to the applicant.')
             : $response->with('warning', 'The application was approved, but the notification email could not be sent. Check your mail configuration and application logs.');
     }
 
@@ -187,32 +188,36 @@ class FarmerApplicationController extends Controller
             : $response->with('warning', 'The application was rejected, but the notification email could not be sent. Check your mail configuration and application logs.');
     }
 
-   
     /**
      * Check whether an application can still be reviewed.
      */
-        private function canReview(FarmerApplicationModel $application): bool
-        {
-            return $application->status === FarmerApplicationModel::STATUS_PENDING;
-        }
+    private function canReview(FarmerApplicationModel $application): bool
+    {
+        return $application->status === FarmerApplicationModel::STATUS_PENDING;
+    }
 
     /**
-     * Send an application decision email with a secure status link.
+     * Send an application decision email with a secure link.
+     *
+     * Approval emails use the account creation link.
+     * Other decision emails use the application status link.
      */
     private function sendApplicantEmail(
         FarmerApplicationModel $application,
         string $subject,
-        string $message
+        string $message,
+        string $routeName = 'applications.status'
     ): bool {
         try {
-            $statusUrl = URL::temporarySignedRoute(
-                'applications.status',
+            $secureUrl = URL::temporarySignedRoute(
+                $routeName,
                 now()->addDays(30),
                 ['application' => $application->id]
             );
 
             Mail::raw(
-                $message . "\n\n" . $statusUrl . "\n\n"
+                $message . "\n\n"
+                    . $secureUrl . "\n\n"
                     . "Thank you,\nFeedSense Team",
                 function ($mail) use ($application, $subject) {
                     $mail->to($application->email)

@@ -51,6 +51,17 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Prevent inactive accounts from accessing the system.
+        $user = Auth::user();
+
+        if (! $user || ! $user->is_active) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been created but is not active yet. Please wait for payment verification and administrator activation before signing in.',
+            ]);
+        }
     }
 
     /**
@@ -81,6 +92,8 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(
+            Str::lower($this->string('email')) . '|' . $this->ip()
+        );
     }
 }

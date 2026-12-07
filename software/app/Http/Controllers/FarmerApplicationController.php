@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
 class FarmerApplicationController extends Controller
@@ -41,9 +41,9 @@ class FarmerApplicationController extends Controller
         $email = Str::lower($validated['email']);
 
         if (User::where('email', $email)->exists()) {
-            throw ValidationException::withMessages([
+            return back()->withErrors([
                 'email' => 'An account already exists with this email address. Please sign in instead.',
-            ]);
+            ])->withInput($request->except(['_token']));
         }
 
         $existingApplication = FarmerApplication::where('email', $email)
@@ -55,9 +55,9 @@ class FarmerApplicationController extends Controller
             ->exists();
 
         if ($existingApplication) {
-            throw ValidationException::withMessages([
+            return back()->withErrors([
                 'email' => 'An application already exists with this email address. Please check your application status.',
-            ]);
+            ])->withInput($request->except(['_token']));
         }
 
         $plainToken = Str::random(64);
@@ -131,9 +131,7 @@ class FarmerApplicationController extends Controller
             !$application->email_verification_expires_at
             || $application->email_verification_expires_at->isPast()
         ) {
-            throw ValidationException::withMessages([
-                'email' => 'Your verification link has expired. Please request a new verification link.',
-            ]);
+            abort(403, 'Your verification link has expired. Please request a new verification link.');
         }
 
         if (
@@ -167,6 +165,83 @@ class FarmerApplicationController extends Controller
         }
 
         return view('applications.status', compact('application'));
+    }
+
+    /**
+     * Display the account creation form for an approved applicant.
+     */
+    public function createAccount(
+        Request $request,
+        FarmerApplication $application
+    ): View|RedirectResponse {
+        $this->ensureApprovedApplication($application);
+
+        if (User::where('email', $application->email)->exists()) {
+            return redirect()
+                ->route('login')
+                ->with('status', 'An account already exists for this application. Please sign in.');
+        }
+
+        return view('applications.create-account', compact('application'));
+    }
+
+    /**
+     * Create an inactive farmer account for an approved applicant.
+     */
+    public function storeAccount(
+        Request $request,
+        FarmerApplication $application
+    ): RedirectResponse {
+        $this->ensureApprovedApplication($application);
+
+        if (User::where('email', $application->email)->exists()) {
+            return redirect()
+                ->route('login')
+                ->with('status', 'An account already exists for this application. Please sign in.');
+        }
+
+        $validated = $request->validate([
+            'password' => [
+                'required',
+                'confirmed',
+                Rules\Password::defaults(),
+            ],
+        ]);
+
+        $user = User::create([
+            'name' => $application->name,
+            'email' => $application->email,
+            'password' => $validated['password'],
+            'role' => 'farmer',
+            'is_active' => false,
+        ]);
+
+        // The applicant already verified this email during the application process.
+        $user->forceFill([
+            'email_verified_at' => $application->email_verified_at,
+        ])->save();
+
+        return redirect()
+            ->route('login')
+            ->with(
+                'status',
+                'Your FeedSense account has been created successfully. Your account is currently inactive while payment is pending. You can sign in after the FeedSense team verifies your payment and activates your account.'
+            );
+    }
+
+    /**
+     * Ensure the application is eligible for account creation.
+     */
+    private function ensureApprovedApplication(
+        FarmerApplication $application
+    ): void {
+        if (!$application->hasVerifiedEmail()) {
+            abort(403, 'Please verify your application email address first.');
+        }
+
+        if ($application->status !== FarmerApplication::STATUS_APPROVED) {
+            abort(403, 'Your application must be approved before you can create an account.');
+        }
     }
 
     /**

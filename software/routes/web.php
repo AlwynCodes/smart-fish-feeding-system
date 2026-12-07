@@ -33,6 +33,7 @@ Route::get('/hardware-package', [PublicPageController::class, 'hardwarePackage']
 Route::get('/pricing', [PublicPageController::class, 'pricing'])
     ->name('pages.pricing');
 
+
 // Farmer Application
 Route::get('/apply', [FarmerApplicationController::class, 'create'])
     ->name('applications.create');
@@ -53,6 +54,18 @@ Route::get('/application/{application}/status', [
     FarmerApplicationController::class,
     'status',
 ])->middleware('signed')->name('applications.status');
+
+// Approved applicants: create an account before payment.
+Route::get('/application/{application}/create-account', [
+    FarmerApplicationController::class,
+    'createAccount',
+])->middleware('signed')->name('applications.account.create');
+
+Route::post('/application/{application}/create-account', [
+    FarmerApplicationController::class,
+    'storeAccount',
+])->middleware(['signed', 'throttle:5,1'])->name('applications.account.store');
+
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -148,6 +161,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('sensors.reports.index');
 });
 
+
 // Profile Management
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -159,6 +173,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
+
 
 // Pond Management
 Route::middleware('auth')->group(function () {
@@ -184,10 +199,11 @@ Route::middleware('auth')->group(function () {
         ->name('ponds.deactivate');
 });
 
+
 // Administrator Management
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
 
-        // Farmer Application Management
+    // Farmer Application Management
     Route::get('/admin/applications', [AdminFarmerApplicationController::class, 'index'])
         ->name('admin.applications.index');
 
