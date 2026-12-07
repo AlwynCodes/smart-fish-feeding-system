@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\FarmerApplicationController as AdminFarmerApplica
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\FarmerProfileController;
 use App\Http\Controllers\FarmerFollowController;
+use App\Http\Controllers\FarmerDiscoveryController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -86,6 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])
             ->name('farmer.dashboard');
 
+
         // Public Farmer Profile Management
         Route::get('/farmer/profile/edit', [FarmerProfileController::class, 'edit'])
             ->name('farmer-profile.edit');
@@ -101,6 +103,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/farmers/{farmer}/follow', [FarmerFollowController::class, 'destroy'])
             ->whereNumber('farmer')
             ->name('farmers.unfollow');
+            
+            // Farmer Community - Discover Farmers
+        Route::get('/farmers/discover', [FarmerDiscoveryController::class, 'index'])
+            ->name('farmers.discover');
     });
 
     // Notification Management
