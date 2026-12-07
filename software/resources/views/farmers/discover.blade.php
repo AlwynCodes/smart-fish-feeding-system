@@ -15,7 +15,25 @@
         .community-page {
             min-height: 100vh;
             padding: 32px 30px 55px;
-            background: var(--fs-bg);
+
+            background:
+                radial-gradient(
+                    ellipse at 10% 5%,
+                    rgba(98, 182, 232, .25) 0%,
+                    transparent 34%
+                ),
+                radial-gradient(
+                    ellipse at 92% 30%,
+                    rgba(37, 133, 199, .16) 0%,
+                    transparent 35%
+                ),
+                linear-gradient(
+                    135deg,
+                    #E4EFFA 0%,
+                    #EFF5FC 48%,
+                    #E5F0FA 100%
+                );
+
             color: var(--fs-text);
         }
 
@@ -282,10 +300,10 @@
             min-width: 0;
             flex-direction: column;
             overflow: hidden;
-            border: 1px solid var(--fs-border);
+            border: 1px solid #DCE6F0;
             border-radius: 15px;
             background: #fff;
-            box-shadow: var(--fs-shadow);
+            box-shadow: 0 5px 20px rgba(20, 45, 74, .065);
             transition: transform .2s ease, box-shadow .2s ease;
         }
 
