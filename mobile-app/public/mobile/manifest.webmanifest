@@ -1,0 +1,12 @@
+{
+  "name": "FeedSense Smart Feeder",
+  "short_name": "FeedSense",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5faf7",
+  "theme_color": "#f5faf7",
+  "icons": [
+    { "src": "/images/feedsense-logo-white.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

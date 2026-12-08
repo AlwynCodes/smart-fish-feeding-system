@@ -42,7 +42,7 @@
             font-size: 14px;
             margin-top: 7px;
         }
-        
+
         .feeding-actions {
             display: flex;
             align-items: flex-start;

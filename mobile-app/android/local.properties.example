@@ -1,0 +1,2 @@
+# Copy this file to local.properties, then set your deployed HTTPS app URL.
+FEEDSENSE_WEB_URL=https\://your-host.example/dashboard
