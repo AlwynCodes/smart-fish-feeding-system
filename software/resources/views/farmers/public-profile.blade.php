@@ -228,7 +228,7 @@
             border-color: #D8E9F6;
             background: #F3F9FE;
             color: #2585C7;
-            }
+        }
 
         .profile-action-button.is-message:hover {
             border-color: #B9DDF4;
@@ -510,28 +510,28 @@
         }
 
         .profile-featured-status {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 9px;
-        border-radius: 999px;
-        font-size: 9px;
-        font-weight: 800;
-    }
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 800;
+        }
 
-    .profile-featured-status.active {
-        background: #E8F7EF;
-        color: #187750;
-    }
+        .profile-featured-status.active {
+            background: #E8F7EF;
+            color: #187750;
+        }
 
-    .profile-featured-status.inactive {
-        background: #EEF2F6;
-        color: #657789;
-    }
+        .profile-featured-status.inactive {
+            background: #EEF2F6;
+            color: #657789;
+        }
 
-    .profile-featured-status.maintenance {
-        background: #FFF3DF;
-        color: #98621A;
-    }
+        .profile-featured-status.maintenance {
+            background: #FFF3DF;
+            color: #98621A;
+        }
 
         @media (max-width: 700px) {
             .profile-featured-panel {
@@ -750,82 +750,74 @@
 
 
                     {{-- PROFILE ACTION --}}
-                        <div class="profile-action">
-
-                            @if ($isOwnProfile)
-
-                                <a
-                                    href="{{ route('farmer-profile.edit') }}"
-                                    class="profile-action-button is-edit"
+                    <div class="profile-action">
+                        @if ($isOwnProfile)
+                            <a
+                                href="{{ route('farmer-profile.edit') }}"
+                                class="profile-action-button is-edit"
+                            >
+                                Edit My Profile
+                            </a>
+                        @else
+                            <button
+                                type="button"
+                                class="profile-action-button is-message"
+                                data-farmer-id="{{ $farmer->id }}"
+                                onclick="window.dispatchEvent(
+                                    new CustomEvent('feedsense:open-chat', {
+                                        detail: {
+                                            farmerId: Number(this.dataset.farmerId)
+                                        }
+                                    })
+                                )"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
                                 >
-                                    Edit My Profile
-                                </a>
+                                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z" />
+                                </svg>
+                                Message Farmer
+                            </button>
 
-                            @else
-
+                            @if ($isFollowing)
                                 <form
-                                    action="{{ route('farmers.message', $farmer) }}"
+                                    action="{{ route('farmers.unfollow', $farmer) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to unfollow this farmer?')"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="profile-action-button is-following"
+                                    >
+                                        ✓ Following
+                                    </button>
+                                </form>
+                            @else
+                                <form
+                                    action="{{ route('farmers.follow', $farmer) }}"
                                     method="POST"
                                 >
                                     @csrf
 
-                                    <button
-                                        type="submit"
-                                        class="profile-action-button is-message"
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="15"
-                                            height="15"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.8"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                        >
-                                            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z"/>
-                                        </svg>
-                                        Message Farmer
+                                    <button type="submit" class="profile-action-button">
+                                        + Follow Farmer
                                     </button>
                                 </form>
-
-                                @if ($isFollowing)
-
-                                    <form
-                                        action="{{ route('farmers.unfollow', $farmer) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Are you sure you want to unfollow this farmer?')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button
-                                            type="submit"
-                                            class="profile-action-button is-following"
-                                        >
-                                            ✓ Following
-                                        </button>
-                                    </form>
-
-                                @else
-
-                                    <form
-                                        action="{{ route('farmers.follow', $farmer) }}"
-                                        method="POST"
-                                    >
-                                        @csrf
-
-                                        <button type="submit" class="profile-action-button">
-                                            + Follow Farmer
-                                        </button>
-                                    </form>
-
-                                @endif
-
                             @endif
-
-                        </div>
+                        @endif
+                    </div>
 
                 </div>
 

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -41,6 +43,40 @@ class User extends Authenticatable
     public function isFarmer(): bool
     {
         return $this->role === 'farmer';
+    }
+
+    /**
+     * Get the farmer's public profile.
+     */
+    public function farmerProfile(): HasOne
+    {
+        return $this->hasOne(FarmerProfile::class);
+    }
+
+    /**
+     * Get the farmers this user follows.
+     */
+    public function followingFarmers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'farmer_follows',
+            'follower_id',
+            'followed_id'
+        )->withTimestamps();
+    }
+
+    /**
+     * Get the farmers who follow this user.
+     */
+    public function farmerFollowers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'farmer_follows',
+            'followed_id',
+            'follower_id'
+        )->withTimestamps();
     }
 
     public function ponds(): HasMany

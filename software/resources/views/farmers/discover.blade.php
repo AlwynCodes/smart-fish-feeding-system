@@ -13,29 +13,11 @@
         }
 
         .community-page {
-            min-height: 100vh;
-            padding: 32px 30px 55px;
-
-            background:
-                radial-gradient(
-                    ellipse at 10% 5%,
-                    rgba(98, 182, 232, .25) 0%,
-                    transparent 34%
-                ),
-                radial-gradient(
-                    ellipse at 92% 30%,
-                    rgba(37, 133, 199, .16) 0%,
-                    transparent 35%
-                ),
-                linear-gradient(
-                    135deg,
-                    #E4EFFA 0%,
-                    #EFF5FC 48%,
-                    #E5F0FA 100%
-                );
-
-            color: var(--fs-text);
-        }
+        min-height: 100vh;
+        padding: 32px 30px 55px;
+        background: #F1F6FC;
+        color: var(--fs-text);
+    }
 
         .community-container {
             width: 100%;
@@ -250,9 +232,13 @@
         /* RESULTS */
 
         .community-results {
-            margin-top: 29px;
+            margin-top: 25px;
+            padding: 23px;
+            border: 1px solid var(--fs-border);
+            border-radius: 15px;
+            background: #FFFFFF;
+            box-shadow: var(--fs-shadow);
         }
-
         .community-section-heading {
             display: flex;
             align-items: center;
@@ -639,6 +625,10 @@
         @media (max-width: 700px) {
             .community-page {
                 padding: 24px 15px 40px;
+            }
+
+            .community-results {
+                padding: 16px;
             }
 
             .community-header {

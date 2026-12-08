@@ -6,6 +6,7 @@ use App\Models\FarmerApplication;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -186,7 +187,7 @@ class FarmerApplicationController extends Controller
     }
 
     /**
-     * Create an inactive farmer account for an approved applicant.
+     * Create an inactive farmer account and private profile.
      */
     public function storeAccount(
         Request $request,
@@ -208,18 +209,27 @@ class FarmerApplicationController extends Controller
             ],
         ]);
 
-        $user = User::create([
-            'name' => $application->name,
-            'email' => $application->email,
-            'password' => $validated['password'],
-            'role' => 'farmer',
-            'is_active' => false,
-        ]);
+        DB::transaction(function () use ($application, $validated) {
+            $user = User::create([
+                'name' => $application->name,
+                'email' => $application->email,
+                'password' => $validated['password'],
+                'role' => 'farmer',
+                'is_active' => false,
+            ]);
 
-        // The applicant already verified this email during the application process.
-        $user->forceFill([
-            'email_verified_at' => $application->email_verified_at,
-        ])->save();
+            // Preserve the email verification completed during application.
+            $user->forceFill([
+                'email_verified_at' => $application->email_verified_at,
+            ])->save();
+
+            // Automatically create a private farmer profile.
+            $user->farmerProfile()->create([
+                'display_name' => $application->name,
+                'farm_name' => $application->farm_name,
+                'is_public' => false,
+            ]);
+        });
 
         return redirect()
             ->route('login')

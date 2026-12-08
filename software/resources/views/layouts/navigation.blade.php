@@ -933,7 +933,7 @@
                                 </svg>
                                 @break
 
-                                @case('messages')@case('messages')
+                                @case('messages')
                                 <svg
                                     viewBox="0 0 24 24"
                                     width="20"
@@ -1721,5 +1721,10 @@
         </aside>
 
     </div>
+
+    {{-- FLOATING MESSENGER FOR FARMER ACCOUNTS --}}
+@if ($user->isFarmer())
+    @include('components.farmer-chat-widget')
+@endif
 
 </nav>

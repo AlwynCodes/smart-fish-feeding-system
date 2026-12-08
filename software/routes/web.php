@@ -92,7 +92,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])
             ->name('farmer.dashboard');
 
-        // Public Farmer Profile Management
+        
         Route::get('/farmer/profile/edit', [FarmerProfileController::class, 'edit'])
             ->name('farmer-profile.edit');
 
@@ -138,6 +138,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
             FarmerMessageController::class,
             'show',
         ])->whereNumber('conversation')->name('messages.show');
+
+        // Floating Messenger: conversation list
+        Route::get('/messages/widget', [
+            FarmerMessageController::class,
+            'widgetIndex',
+        ])->name('messages.widget.index');
+
+        // Floating Messenger: individual conversation
+        Route::get('/messages/{conversation}/widget', [
+            FarmerMessageController::class,
+            'widgetShow',
+        ])->whereNumber('conversation')
+        ->name('messages.widget.show');
 
         Route::post('/messages/{conversation}/send', [
             FarmerMessageController::class,
