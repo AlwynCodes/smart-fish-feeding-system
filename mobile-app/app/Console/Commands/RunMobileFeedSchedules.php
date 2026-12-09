@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Feeder;
 use App\Models\FeederStatus;
 use App\Models\MobileFeedEvent;
 use App\Models\MobileFeedSchedule;
@@ -22,7 +23,7 @@ class RunMobileFeedSchedules extends Command
         $now = Carbon::now('Asia/Manila')->startOfMinute();
         $weekday = $now->format('l');
         $slot = $now->toDateTimeString();
-        $durationPerGram = (int) config('services.feedsense.milliseconds_per_gram', 80);
+        $fallbackRate = (float) config('services.feedsense.milliseconds_per_gram', 28.22);
 
         $expired = MobileFeedEvent::query()
             ->with('user')
@@ -43,7 +44,12 @@ class RunMobileFeedSchedules extends Command
 
         foreach ($schedules as $schedule) {
             $days = $schedule->days_of_week ?? [];
-            if (!empty($days) && !in_array($weekday, $days, true)) {
+            if (! empty($days) && ! in_array($weekday, $days, true)) {
+                continue;
+            }
+
+            $feeder = Feeder::where('device_id', $schedule->device_id)->first();
+            if ($feeder && ($feeder->is_sleeping || $feeder->isCurrentlyInNightWindow($now))) {
                 continue;
             }
 
@@ -59,24 +65,32 @@ class RunMobileFeedSchedules extends Command
                 ]
             );
 
-            if (!$event->wasRecentlyCreated) {
+            if (! $event->wasRecentlyCreated) {
                 continue;
             }
 
             $status = FeederStatus::find($schedule->device_id);
             $isOnline = $status?->online
-                && $status->last_seen_at?->greaterThan(now()->subSeconds(45));
+                && $status->last_seen_at?->greaterThan(now()->subSeconds(60));
 
-            if (!$isOnline) {
+            if (! $isOnline) {
                 $event->update(['result' => 'failed']);
                 $event->user?->notify(new ScheduledFeedNotification($event));
                 continue;
             }
 
-            $durationMs = min(60_000, max(100, (int) round($schedule->portion_g * $durationPerGram)));
+            $durationMs = $feeder
+                ? $feeder->durationForGrams((float) $schedule->portion_g)
+                : min(60_000, max(100, (int) round($schedule->portion_g * $fallbackRate)));
 
             try {
-                $mqtt->publishFeed($schedule->device_id, $event->command_id, $schedule->portion_g, $durationMs);
+                $mqtt->publishFeed(
+                    $schedule->device_id,
+                    $event->command_id,
+                    (float) $schedule->portion_g,
+                    $durationMs,
+                    $feeder?->passcodePlain()
+                );
             } catch (\Throwable $exception) {
                 $event->update(['result' => 'failed']);
                 $event->user?->notify(new ScheduledFeedNotification($event));

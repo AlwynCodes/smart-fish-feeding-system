@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Feeder;
 use App\Models\FeederStatus;
 use App\Models\MobileFeedEvent;
 use App\Notifications\ScheduledFeedNotification;
@@ -12,17 +13,53 @@ use PhpMqtt\Client\MqttClient;
 
 class FeedSenseMqtt
 {
-    public function publishFeed(string $deviceId, string $commandId, float $portionGrams, int $durationMs): void
-    {
+    public function publishFeed(
+        string $deviceId,
+        string $commandId,
+        float $portionGrams,
+        int $durationMs,
+        ?string $passcode = null
+    ): void {
         $client = $this->client('feed-' . Str::random(12));
         $client->connect($this->settings(), true);
 
         try {
-            $payload = json_encode([
+            $payloadData = [
                 'command_id' => $commandId,
                 'action' => 'feed',
                 'portion_g' => $portionGrams,
                 'duration_ms' => $durationMs,
+                'issued_at' => now()->toIso8601String(),
+            ];
+            if ($passcode !== null && $passcode !== '') {
+                $payloadData['passcode'] = $passcode;
+            }
+
+            $payload = json_encode($payloadData, JSON_THROW_ON_ERROR);
+
+            $client->publish(
+                "feedsense/{$deviceId}/cmd/feed",
+                $payload,
+                MqttClient::QOS_AT_LEAST_ONCE,
+                false
+            );
+            $client->loop(true, true, 2);
+        } finally {
+            if ($client->isConnected()) {
+                $client->disconnect();
+            }
+        }
+    }
+
+    public function publishControl(string $deviceId, array $commandPayload): void
+    {
+        $client = $this->client('ctrl-' . Str::random(12));
+        $client->connect($this->settings(), true);
+
+        try {
+            $payload = json_encode([
+                'command_id' => $commandPayload['command_id'] ?? (string) Str::uuid(),
+                ...$commandPayload,
                 'issued_at' => now()->toIso8601String(),
             ], JSON_THROW_ON_ERROR);
 
@@ -113,6 +150,12 @@ class FeedSenseMqtt
             ['device_id' => $matches[1]],
             ['online' => (bool) ($payload['online'] ?? false), 'payload' => $payload, 'last_seen_at' => now()]
         );
+
+        if (array_key_exists('sleeping', $payload)) {
+            Feeder::where('device_id', $matches[1])->update([
+                'is_sleeping' => (bool) $payload['sleeping'],
+            ]);
+        }
     }
 
     private function storeFeedResult(string $topic, string $message): void
@@ -137,14 +180,14 @@ class FeedSenseMqtt
             ->where('device_id', $matches[1])
             ->first();
 
-        if (!$event) {
+        if (! $event) {
             return;
         }
 
         $wasTerminal = in_array($event->result, ['completed', 'failed'], true);
         $event->update(['result' => $result]);
 
-        if (!$wasTerminal && $event->source === 'scheduled'
+        if (! $wasTerminal && $event->source === 'scheduled'
             && in_array($result, ['completed', 'failed'], true)) {
             $event->user?->notify(new ScheduledFeedNotification($event->refresh()));
         }

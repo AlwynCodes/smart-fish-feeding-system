@@ -27,6 +27,9 @@ set_env SESSION_SECURE_COOKIE "${SESSION_SECURE_COOKIE:-false}"
 set_env CACHE_STORE file
 set_env QUEUE_CONNECTION sync
 set_env FEEDSENSE_DEVICE_ID pond-feeder-01
+if grep -q '^FEED_MILLISECONDS_PER_GRAM=80$' .env; then
+    set_env FEED_MILLISECONDS_PER_GRAM 28.22
+fi
 set_env MQTT_WS_URL ws://localhost:9001
 composer install --no-dev --no-interaction --prefer-dist
 if ! grep -q '^APP_KEY=base64:' .env; then php artisan key:generate --force; fi
@@ -34,4 +37,5 @@ npm ci --no-audit --no-fund
 rm -f public/hot
 npm run build
 php artisan migrate --force
+php artisan db:seed --force
 exec php artisan serve --host=0.0.0.0 --port=8000

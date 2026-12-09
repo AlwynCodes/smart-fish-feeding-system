@@ -24,10 +24,10 @@ Do not put Laravel, database, or MQTT passwords in the URL or Android project. T
 
 ## Bluetooth protocol
 
-The firmware advertises a BLE GATT service named `FeedSense Feeder`:
+The firmware advertises a BLE GATT service named `FeedSense <feeder-id>` (for example `FeedSense pond-feeder-01`):
 
 - Service: `8d2f5a10-4c71-4f59-9e31-1b2e3d4c5a60`
-- Feed command (write): `8d2f5a11-4c71-4f59-9e31-1b2e3d4c5a60`
+- Command (write): `8d2f5a11-4c71-4f59-9e31-1b2e3d4c5a60`
 - Device status (read/notify): `8d2f5a12-4c71-4f59-9e31-1b2e3d4c5a60`
 
-Feed command JSON is `{"action":"feed","duration_ms":2000}`. The UI estimates 80 ms per gram, matching the Laravel default; calibrate the real dispenser before treating grams as a measured dose. BLE support must be flashed to the ESP32 before Bluetooth mode can control it. Cloud MQTT operation remains available independently.
+Feed command JSON is `{"action":"feed","duration_ms":564,"passcode":"123456"}` (plus `auth`, `identify`, `set_sleep`, and `set_passcode` control actions). The UI uses each feeder's calibrated rate (default **28.22 ms per gram**, configurable in **Settings > Dispenser Calibration**). BLE support must be flashed to the ESP32 before Bluetooth mode can control it. Cloud MQTT operation remains available independently.

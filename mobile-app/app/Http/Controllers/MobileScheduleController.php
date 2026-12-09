@@ -16,20 +16,35 @@ class MobileScheduleController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $activeFeeder = $user->resolveActiveFeeder();
+        if (! $activeFeeder) {
+            return response()->json([]);
+        }
+
         return response()->json(
             MobileFeedSchedule::query()
-                ->where('user_id', $request->user()->id)
+                ->where('user_id', $user->id)
+                ->where('device_id', $activeFeeder->device_id)
                 ->orderBy('scheduled_time')
                 ->orderBy('id')
-                ->get(['id', 'name', 'portion_g', 'scheduled_time', 'days_of_week', 'is_active'])
+                ->get(['id', 'device_id', 'name', 'portion_g', 'scheduled_time', 'days_of_week', 'is_active'])
         );
     }
 
     public function store(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $activeFeeder = $user->resolveActiveFeeder();
+        if (! $activeFeeder) {
+            return response()->json([
+                'message' => 'Connect a feeder first before creating feeding schedules.',
+            ], 403);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'portion_g' => ['required', 'numeric', 'min:1', 'max:200'],
+            'portion_g' => ['required', 'numeric', 'min:1', 'max:500'],
             'scheduled_time' => ['required', 'date_format:H:i'],
             'days_of_week' => ['nullable', 'array', 'max:7'],
             'days_of_week.*' => ['required', 'string', Rule::in(self::WEEKDAYS)],
@@ -37,8 +52,8 @@ class MobileScheduleController extends Controller
 
         $schedule = MobileFeedSchedule::create([
             ...$data,
-            'user_id' => $request->user()->id,
-            'device_id' => config('services.feedsense.device_id'),
+            'user_id' => $user->id,
+            'device_id' => $activeFeeder->device_id,
             'days_of_week' => array_values(array_unique($data['days_of_week'] ?? [])) ?: null,
             'is_active' => true,
         ]);
@@ -87,12 +102,12 @@ class MobileScheduleController extends Controller
             }
         }
 
-        if (!$next) {
+        if (! $next) {
             return null;
         }
 
         $day = $next->isSameDay($now) ? 'Today' : ($next->isTomorrow() ? 'Tomorrow' : $next->format('D'));
 
-        return $day.' · '.$next->format('g:i A');
+        return $day . ' · ' . $next->format('g:i A');
     }
 }

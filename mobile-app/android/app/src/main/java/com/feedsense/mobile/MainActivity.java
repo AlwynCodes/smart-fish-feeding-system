@@ -47,10 +47,11 @@ public final class MainActivity extends Activity {
     private static final UUID STATUS_UUID = UUID.fromString("8d2f5a12-4c71-4f59-9e31-1b2e3d4c5a60");
     private static final UUID CCCD_UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     private static final int PERMISSION_REQUEST = 71;
-    private static final int SCAN_SECONDS = 12;
+    private static final int SCAN_SECONDS = 4;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, BluetoothDevice> foundDevices = new LinkedHashMap<>();
+    private final Map<String, String> foundNames = new LinkedHashMap<>();
     private WebView webView;
     private BluetoothAdapter bluetoothAdapter;
     private BluetoothLeScanner scanner;
@@ -58,6 +59,7 @@ public final class MainActivity extends Activity {
     private BluetoothGattCharacteristic commandCharacteristic;
     private BluetoothGattCharacteristic statusCharacteristic;
     private volatile boolean bleConnected = false;
+    private volatile String feederPasscode = "123456";
     private boolean scanActive = false;
 
     @Override protected void onCreate(Bundle state) {
@@ -108,11 +110,12 @@ public final class MainActivity extends Activity {
         scanner = bluetoothAdapter.getBluetoothLeScanner();
         if (scanner == null) { showMessage("Bluetooth scanning is unavailable on this phone."); return; }
         foundDevices.clear();
+        foundNames.clear();
         scanActive = true;
         ScanFilter filter = new ScanFilter.Builder().setServiceUuid(new ParcelUuid(SERVICE_UUID)).build();
         ScanSettings settings = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
         scanner.startScan(Collections.singletonList(filter), settings, scanCallback);
-        showMessage("Searching for FeedSense Feeder nearby…");
+        showMessage("Scanning nearby FeedSense feeders…");
         handler.postDelayed(this::finishScan, SCAN_SECONDS * 1000L);
     }
 
@@ -120,8 +123,12 @@ public final class MainActivity extends Activity {
         @Override public void onScanResult(int callbackType, ScanResult result) {
             BluetoothDevice device = result.getDevice();
             foundDevices.put(device.getAddress(), device);
-            if ("FeedSense Feeder".equals(result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName())) {
-                handler.post(MainActivity.this::finishScan);
+            String advertisedName = result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName();
+            if (advertisedName == null || advertisedName.isEmpty()) {
+                advertisedName = device.getName();
+            }
+            if (advertisedName != null && !advertisedName.isEmpty()) {
+                foundNames.put(device.getAddress(), advertisedName);
             }
         }
         @Override public void onScanFailed(int errorCode) {
@@ -131,18 +138,22 @@ public final class MainActivity extends Activity {
     };
 
     private void finishScan() {
-        if (scanActive && scanner != null) scanner.stopScan(scanCallback);
+        if (!scanActive) return;
+        if (scanner != null) scanner.stopScan(scanCallback);
         scanActive = false;
         if (foundDevices.isEmpty()) { showMessage("No FeedSense feeder found. Keep it powered nearby and try again."); return; }
         List<BluetoothDevice> devices = new ArrayList<>(foundDevices.values());
         String[] labels = new String[devices.size()];
         for (int i = 0; i < devices.size(); i++) {
             BluetoothDevice device = devices.get(i);
-            String name = device.getName();
-            labels[i] = (name == null ? "Bluetooth feeder" : name) + " · " + device.getAddress();
+            String name = foundNames.get(device.getAddress());
+            if (name == null || name.isEmpty()) name = device.getName();
+            labels[i] = (name == null ? "FeedSense Feeder" : name) + " · " + device.getAddress();
         }
         new AlertDialog.Builder(this).setTitle("Choose your feeder")
-                .setItems(labels, (dialog, which) -> connectDevice(devices.get(which))).setNegativeButton("Cancel", null).show();
+                .setItems(labels, (dialog, which) -> connectDevice(devices.get(which)))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void connectDevice(BluetoothDevice device) {
@@ -153,15 +164,21 @@ public final class MainActivity extends Activity {
     private final BluetoothGattCallback gattCallback = new BluetoothGattCallback() {
         @Override public void onConnectionStateChange(BluetoothGatt connection, int status, int newState) {
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
-                connection.discoverServices();
+                if (!connection.requestMtu(256)) {
+                    connection.discoverServices();
+                }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 bleConnected = false;
                 commandCharacteristic = null;
                 statusCharacteristic = null;
-                emitBleStatus("{\"online\":false,\"feeding\":false}");
+                emitBleStatus("{\"online\":false,\"feeding\":false,\"sleeping\":false}");
                 connection.close();
                 if (gatt == connection) gatt = null;
             }
+        }
+
+        @Override public void onMtuChanged(BluetoothGatt connection, int mtu, int status) {
+            connection.discoverServices();
         }
 
         @Override public void onServicesDiscovered(BluetoothGatt connection, int status) {
@@ -172,15 +189,21 @@ public final class MainActivity extends Activity {
             statusCharacteristic = service.getCharacteristic(STATUS_UUID);
             bleConnected = commandCharacteristic != null && statusCharacteristic != null;
             if (bleConnected) {
-                emitBleStatus("{\"online\":true,\"feeding\":false}");
                 connection.setCharacteristicNotification(statusCharacteristic, true);
                 BluetoothGattDescriptor descriptor = statusCharacteristic.getDescriptor(CCCD_UUID);
                 if (descriptor != null) {
                     descriptor.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
                     connection.writeDescriptor(descriptor);
+                } else {
+                    connection.readCharacteristic(statusCharacteristic);
                 }
-                connection.readCharacteristic(statusCharacteristic);
-                showMessage("Connected to FeedSense Feeder over Bluetooth.");
+                showMessage("Connected to FeedSense over Bluetooth.");
+                handler.postDelayed(() -> {
+                    if (bleConnected && gatt != null && statusCharacteristic != null) {
+                        gatt.readCharacteristic(statusCharacteristic);
+                    }
+                }, 250L);
+                handler.postDelayed(MainActivity.this::sendAuthHandshake, 550L);
             }
         }
 
@@ -195,15 +218,21 @@ public final class MainActivity extends Activity {
         }
     };
 
-    private void writeFeed(int durationMs) {
+    private void sendAuthHandshake() {
+        try {
+            JSONObject auth = new JSONObject();
+            auth.put("action", "auth");
+            auth.put("passcode", feederPasscode);
+            writeRawJson(auth.toString());
+        } catch (Exception ignored) {}
+    }
+
+    private void writeRawJson(String jsonPayload) {
         BluetoothGatt connection = gatt;
         BluetoothGattCharacteristic characteristic = commandCharacteristic;
         if (!bleConnected || connection == null || characteristic == null) { showMessage("Connect to the feeder first."); return; }
         try {
-            JSONObject command = new JSONObject();
-            command.put("action", "feed");
-            command.put("duration_ms", Math.max(100, Math.min(60000, durationMs)));
-            byte[] payload = command.toString().getBytes(StandardCharsets.UTF_8);
+            byte[] payload = jsonPayload.getBytes(StandardCharsets.UTF_8);
             characteristic.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
             boolean started;
             if (Build.VERSION.SDK_INT >= 33) {
@@ -213,7 +242,17 @@ public final class MainActivity extends Activity {
                 characteristic.setValue(payload);
                 started = connection.writeCharacteristic(characteristic);
             }
-            if (!started) showMessage("Could not send the Bluetooth feed command. Try again.");
+            if (!started) showMessage("Could not send the Bluetooth command. Try again.");
+        } catch (Exception ignored) { showMessage("Could not prepare the Bluetooth command."); }
+    }
+
+    private void writeFeed(int durationMs, String passcode) {
+        try {
+            JSONObject command = new JSONObject();
+            command.put("action", "feed");
+            command.put("duration_ms", Math.max(100, Math.min(60000, durationMs)));
+            command.put("passcode", (passcode == null || passcode.isEmpty()) ? feederPasscode : passcode);
+            writeRawJson(command.toString());
         } catch (Exception ignored) { showMessage("Could not prepare the Bluetooth feed command."); }
     }
 
@@ -257,7 +296,18 @@ public final class MainActivity extends Activity {
     public final class FeedSenseBluetooth {
         @JavascriptInterface public void connect() { runOnUiThread(MainActivity.this::beginConnect); }
         @JavascriptInterface public boolean isConnected() { return bleConnected; }
-        @JavascriptInterface public void feed(int durationMs) { runOnUiThread(() -> writeFeed(durationMs)); }
+        @JavascriptInterface public void setPasscode(String passcode) {
+            feederPasscode = (passcode == null || passcode.isEmpty()) ? "123456" : passcode;
+        }
+        @JavascriptInterface public void sendCommand(String jsonPayload) {
+            runOnUiThread(() -> writeRawJson(jsonPayload));
+        }
+        @JavascriptInterface public void feed(int durationMs) {
+            runOnUiThread(() -> writeFeed(durationMs, feederPasscode));
+        }
+        @JavascriptInterface public void feed(int durationMs, String passcode) {
+            runOnUiThread(() -> writeFeed(durationMs, passcode));
+        }
         @JavascriptInterface public void disconnect() { runOnUiThread(MainActivity.this::disconnectGatt); }
     }
 }
