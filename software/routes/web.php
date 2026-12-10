@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -18,11 +19,8 @@ use App\Http\Controllers\FarmerApplicationController;
 use App\Http\Controllers\Admin\FarmerApplicationController as AdminFarmerApplicationController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\FarmerProfileController;
-use App\Http\Controllers\FarmerFollowController;
 use App\Http\Controllers\FarmerDiscoveryController;
-use App\Http\Controllers\FarmerConnectionsController;
 use App\Http\Controllers\FarmerPublicProfileController;
-use App\Http\Controllers\FarmerMessageController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -92,72 +90,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])
             ->name('farmer.dashboard');
 
-        
+        // Farmer Profile Management
         Route::get('/farmer/profile/edit', [FarmerProfileController::class, 'edit'])
             ->name('farmer-profile.edit');
 
         Route::put('/farmer/profile', [FarmerProfileController::class, 'update'])
             ->name('farmer-profile.update');
 
-        // Farmer Follow System
-        Route::post('/farmers/{farmer}/follow', [FarmerFollowController::class, 'store'])
-            ->whereNumber('farmer')
-            ->name('farmers.follow');
-
-        Route::delete('/farmers/{farmer}/follow', [FarmerFollowController::class, 'destroy'])
-            ->whereNumber('farmer')
-            ->name('farmers.unfollow');
-
-        // Farmer Search
+        // Farmer Directory
         Route::get('/farmers/discover', [FarmerDiscoveryController::class, 'index'])
             ->name('farmers.discover');
 
-        // Farmer Followers and Following
-        Route::get('/farmers/followers', [FarmerConnectionsController::class, 'followers'])
-            ->name('farmers.followers');
-
-        Route::get('/farmers/following', [FarmerConnectionsController::class, 'following'])
-            ->name('farmers.following');
         // Public Farmer Profiles
         Route::get('/farmers/{farmer}', [FarmerPublicProfileController::class, 'show'])
             ->whereNumber('farmer')
             ->name('farmers.show');
-
-                // Farmer Messaging
-        Route::post('/farmers/{farmer}/message', [
-            FarmerMessageController::class,
-            'startConversation',
-        ])->whereNumber('farmer')->name('farmers.message');
-
-        Route::get('/messages', [
-            FarmerMessageController::class,
-            'index',
-        ])->name('messages.index');
-
-        Route::get('/messages/{conversation}', [
-            FarmerMessageController::class,
-            'show',
-        ])->whereNumber('conversation')->name('messages.show');
-
-        // Floating Messenger: conversation list
-        Route::get('/messages/widget', [
-            FarmerMessageController::class,
-            'widgetIndex',
-        ])->name('messages.widget.index');
-
-        // Floating Messenger: individual conversation
-        Route::get('/messages/{conversation}/widget', [
-            FarmerMessageController::class,
-            'widgetShow',
-        ])->whereNumber('conversation')
-        ->name('messages.widget.show');
-
-        Route::post('/messages/{conversation}/send', [
-            FarmerMessageController::class,
-            'store',
-        ])->whereNumber('conversation')->middleware('throttle:30,1')
-        ->name('messages.store');
-        });
+    });
 
     // Notification Management
     Route::get('/notifications', [NotificationController::class, 'index'])
@@ -323,5 +271,6 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::delete('/ponds/{pond}', [PondController::class, 'destroy'])
         ->name('ponds.destroy');
 });
+
 
 require __DIR__.'/auth.php';

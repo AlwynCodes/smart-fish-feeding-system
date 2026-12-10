@@ -1,10 +1,10 @@
+
 <x-app-layout>
 
     <style>
         :root {
             --fs-ocean: #142D4A;
             --fs-primary: #2585C7;
-            --fs-sky: #62B6E8;
             --fs-bg: #F1F6FC;
             --fs-text: #26384A;
             --fs-muted: #718399;
@@ -25,9 +25,7 @@
             margin: 0 auto;
         }
 
-        .profile-back-row {
-            margin-bottom: 21px;
-        }
+        .profile-back-row { margin-bottom: 21px; }
 
         .profile-back-link {
             display: inline-flex;
@@ -40,9 +38,7 @@
             transition: color .18s ease;
         }
 
-        .profile-back-link:hover {
-            color: var(--fs-primary);
-        }
+        .profile-back-link:hover { color: var(--fs-primary); }
 
         .profile-flash {
             margin-bottom: 18px;
@@ -64,8 +60,6 @@
             background: #FFF4F4;
             color: #B93845;
         }
-
-        /* PROFILE PANEL */
 
         .profile-main-panel {
             overflow: hidden;
@@ -94,31 +88,9 @@
         .profile-cover-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(
-                to top,
-                rgba(20,45,74,.42),
-                rgba(20,45,74,.04) 70%
-            );
+            background: linear-gradient(to top, rgba(20,45,74,.42), rgba(20,45,74,.04) 70%);
             pointer-events: none;
         }
-
-        .profile-cover-label {
-            position: absolute;
-            bottom: 15px;
-            left: 23px;
-            padding: 6px 10px;
-            border: 1px solid rgba(255,255,255,.22);
-            border-radius: 7px;
-            background: rgba(20,45,74,.42);
-            color: #fff;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: .09em;
-            text-transform: uppercase;
-            backdrop-filter: blur(5px);
-        }
-
-        /* IDENTITY ROW */
 
         .profile-identity {
             position: relative;
@@ -219,20 +191,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 9px;
             padding-top: 43px;
-        }
-
-        .profile-action-button.is-message {
-            border-color: #D8E9F6;
-            background: #F3F9FE;
-            color: #2585C7;
-        }
-
-        .profile-action-button.is-message:hover {
-            border-color: #B9DDF4;
-            background: #E7F3FC;
         }
 
         .profile-action-button {
@@ -254,20 +213,7 @@
             transition: all .18s ease;
         }
 
-        .profile-action-button:hover {
-            background: #1D6FA8;
-        }
-
-        .profile-action-button.is-following {
-            border-color: #D8E9F6;
-            background: #F3F9FE;
-            color: var(--fs-primary);
-        }
-
-        .profile-action-button.is-following:hover {
-            border-color: #B9DDF4;
-            background: #E7F3FC;
-        }
+        .profile-action-button:hover { background: #1D6FA8; }
 
         .profile-action-button.is-edit {
             border-color: var(--fs-border);
@@ -281,11 +227,9 @@
             color: var(--fs-primary);
         }
 
-        /* PROFILE STATISTICS */
-
         .profile-stat-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(1, minmax(0, 1fr));
             gap: 13px;
             padding: 23px 25px 24px;
         }
@@ -316,9 +260,8 @@
             text-transform: uppercase;
         }
 
-        /* ABOUT PANEL */
-
-        .profile-about-panel {
+        .profile-about-panel,
+        .profile-featured-panel {
             margin-top: 17px;
             padding: 21px 23px;
             border: 1px solid var(--fs-border);
@@ -376,9 +319,8 @@
             color: #93A1AF;
             font-size: 11px;
             font-style: italic;
+            padding-top: 17px;
         }
-
-        /* PRIVACY NOTICE */
 
         .profile-privacy {
             display: flex;
@@ -416,17 +358,6 @@
             color: #718399;
             font-size: 10px;
             line-height: 1.7;
-        }
-
-        /* FEATURED POND */
-
-        .profile-featured-panel {
-            margin-top: 17px;
-            padding: 21px 23px;
-            border: 1px solid var(--fs-border);
-            border-radius: 15px;
-            background: #fff;
-            box-shadow: var(--fs-shadow);
         }
 
         .profile-featured-card {
@@ -534,23 +465,6 @@
         }
 
         @media (max-width: 700px) {
-            .profile-featured-panel {
-                padding: 17px;
-            }
-
-            .profile-featured-card {
-                grid-template-columns: 1fr;
-                gap: 13px;
-            }
-
-            .profile-featured-image {
-                min-height: 160px;
-            }
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 700px) {
             .profile-page {
                 padding: 24px 15px 40px;
             }
@@ -576,13 +490,8 @@
                 font-size: 24px;
             }
 
-            .profile-identity-details {
-                padding-top: 38px;
-            }
-
-            .profile-name {
-                font-size: 17px;
-            }
+            .profile-identity-details { padding-top: 38px; }
+            .profile-name { font-size: 17px; }
 
             .profile-action {
                 grid-column: 1 / -1;
@@ -595,22 +504,26 @@
                 padding: 19px 17px;
             }
 
-            .profile-stat-card {
-                padding: 13px 7px;
-            }
+            .profile-stat-card { padding: 13px 7px; }
 
-            .profile-stat-value {
-                font-size: 21px;
-            }
+            .profile-stat-value { font-size: 21px; }
 
             .profile-stat-label {
                 font-size: 8px;
                 letter-spacing: .04em;
             }
 
-            .profile-about-panel {
+            .profile-about-panel,
+            .profile-featured-panel {
                 padding: 17px;
             }
+
+            .profile-featured-card {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .profile-featured-image { min-height: 160px; }
         }
 
         @media (max-width: 390px) {
@@ -630,9 +543,7 @@
                 padding-left: 4px;
             }
 
-            .profile-stat-value {
-                font-size: 19px;
-            }
+            .profile-stat-value { font-size: 19px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -643,7 +554,6 @@
         }
     </style>
 
-
     <div class="profile-page">
         <div class="profile-container">
 
@@ -651,10 +561,9 @@
             <div class="profile-back-row">
                 <a href="{{ route('farmers.discover') }}" class="profile-back-link">
                     <span aria-hidden="true">&larr;</span>
-                    Back to Farmer Search
+                    Back to Farmer Directory
                 </a>
             </div>
-
 
             {{-- FLASH MESSAGES --}}
             @if (session('success'))
@@ -669,13 +578,11 @@
                 </div>
             @endif
 
-
             @php
                 $displayName = $profile->display_name ?: $farmer->name;
                 $initial = strtoupper(substr($displayName, 0, 1));
                 $isOwnProfile = auth()->id() === $farmer->id;
             @endphp
-
 
             {{-- MAIN PROFILE PANEL --}}
             <section class="profile-main-panel">
@@ -689,9 +596,7 @@
                         >
                         <div class="profile-cover-overlay"></div>
                     @endif
-
                 </div>
-
 
                 {{-- IDENTITY --}}
                 <div class="profile-identity">
@@ -708,7 +613,6 @@
                         @endif
                     </div>
 
-
                     {{-- FARMER DETAILS --}}
                     <div class="profile-identity-details">
 
@@ -717,9 +621,7 @@
                                 {{ $displayName }}
                             </h1>
 
-                            <span class="profile-role">
-                                Farmer
-                            </span>
+                            <span class="profile-role">Farmer</span>
                         </div>
 
                         <p class="profile-farm-name">
@@ -748,8 +650,7 @@
 
                     </div>
 
-
-                    {{-- PROFILE ACTION --}}
+                    {{-- PROFILE ACTION: OWNER ONLY --}}
                     <div class="profile-action">
                         @if ($isOwnProfile)
                             <a
@@ -758,91 +659,13 @@
                             >
                                 Edit My Profile
                             </a>
-                        @else
-                            <button
-                                type="button"
-                                class="profile-action-button is-message"
-                                data-farmer-id="{{ $farmer->id }}"
-                                onclick="window.dispatchEvent(
-                                    new CustomEvent('feedsense:open-chat', {
-                                        detail: {
-                                            farmerId: Number(this.dataset.farmerId)
-                                        }
-                                    })
-                                )"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="15"
-                                    height="15"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z" />
-                                </svg>
-                                Message Farmer
-                            </button>
-
-                            @if ($isFollowing)
-                                <form
-                                    action="{{ route('farmers.unfollow', $farmer) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Are you sure you want to unfollow this farmer?')"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button
-                                        type="submit"
-                                        class="profile-action-button is-following"
-                                    >
-                                        ✓ Following
-                                    </button>
-                                </form>
-                            @else
-                                <form
-                                    action="{{ route('farmers.follow', $farmer) }}"
-                                    method="POST"
-                                >
-                                    @csrf
-
-                                    <button type="submit" class="profile-action-button">
-                                        + Follow Farmer
-                                    </button>
-                                </form>
-                            @endif
                         @endif
                     </div>
 
                 </div>
 
-
-                {{-- PROFILE STATISTICS --}}
+                {{-- YEARS OF EXPERIENCE --}}
                 <div class="profile-stat-grid">
-
-                    <div class="profile-stat-card">
-                        <p class="profile-stat-value">
-                            {{ number_format($followersCount) }}
-                        </p>
-                        <p class="profile-stat-label">
-                            Followers
-                        </p>
-                    </div>
-
-                    <div class="profile-stat-card">
-                        <p class="profile-stat-value">
-                            {{ number_format($followingCount) }}
-                        </p>
-                        <p class="profile-stat-label">
-                            Following
-                        </p>
-                    </div>
-
                     <div class="profile-stat-card">
                         <p class="profile-stat-value">
                             {{ $profile->experience_years ?? '—' }}
@@ -851,12 +674,11 @@
                             Years Experience
                         </p>
                     </div>
-
                 </div>
 
             </section>
 
-                {{-- FEATURED POND --}}
+            {{-- FEATURED POND --}}
             @if ($featuredPond || $isOwnProfile)
 
                 <section class="profile-featured-panel">
@@ -1024,7 +846,6 @@
                 @endif
 
             </section>
-
 
             {{-- PRIVACY NOTICE --}}
             <section class="profile-privacy">
