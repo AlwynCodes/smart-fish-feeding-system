@@ -1,5 +1,5 @@
-const CACHE = 'feedsense-shell-v2';
-const SHELL = ['/mobile/app.css?v=7', '/mobile/app.js?v=8', '/mobile/manifest.webmanifest'];
+const CACHE = 'feedsense-shell-v4';
+const SHELL = ['/mobile/app.css?v=11', '/mobile/app.js?v=11', '/mobile/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

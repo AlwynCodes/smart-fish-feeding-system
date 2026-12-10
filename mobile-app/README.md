@@ -13,17 +13,22 @@ Open http://localhost:8001, register a local account, and sign in. First startup
 
 Put MQTT usernames and passwords in the ignored local .env file only. Do not add them to source files, Android resources, or browser JavaScript. Laravel sends commands to EMQX; the background worker receives feeder status and acknowledgements. The browser communicates with Laravel and never connects to the MQTT broker directly.
 
+## Default credentials and pairing
+
+First startup seeds a default farmer account (`farmer@feedsense.test` / `Farmer@12345`) and the default feeder (`pond-feeder-01` / passcode `123456`). Both the login credentials and the feeder passcode can be changed inside **Settings** without being overwritten on container restarts. Newly registered users must enter a matching Feeder ID and Feeder Passcode in the app to unlock access to a feeder. Holding the physical feeder button (`GPIO 27`) for 10 seconds resets the ESP32 passcode back to `123456`.
+
 ## MQTT topics and payload
 
-For device ID pond-feeder-01:
+For device ID `pond-feeder-01`:
 
-- Commands: feedsense/pond-feeder-01/cmd/feed
-- Status: feedsense/pond-feeder-01/status
-- Feed acknowledgements: feedsense/pond-feeder-01/event/feed
+- Feed commands: `feedsense/pond-feeder-01/cmd/feed`
+- Control commands (`identify`, `set_sleep`, `set_passcode`): `feedsense/pond-feeder-01/cmd/control`
+- Status: `feedsense/pond-feeder-01/status`
+- Feed acknowledgements: `feedsense/pond-feeder-01/event/feed`
 
-Command JSON contains command_id, action, portion_g, duration_ms, and issued_at. The firmware deduplicates by command ID and reports started, completed, or failed. Status JSON can include online, feeding, food_percent, and next_feed.
+Command JSON contains `command_id`, `action`, `portion_g`, `duration_ms`, `passcode`, and `issued_at`. The firmware verifies the feeder passcode, deduplicates by command ID, and reports `started`, `completed`, or `failed`. Status JSON includes `online`, `feeding`, `sleeping`, `feeder`, and optional `food_percent`.
 
-The default dose mapping is 80 milliseconds per gram, so 25 g maps to the firmware's existing 2-second default. Calibrate this against the real dispenser before relying on gram amounts. The firmware connects to the configured EMQX TLS endpoint on port 8883. Keep the hardware credential scoped to its feeder topic prefix and the Laravel credential server-side, scoped to FeedSense topics.
+The baseline dose mapping is calibrated to **28.22 milliseconds per gram** (from a 6-trial 20 g test averaging 56.7 g at 1,600 ms) and can be recalibrated anytime per feeder in **Settings > Dispenser Calibration**. Eco Sleep mode turns off status LEDs, detaches servo idle power, and enables Wi-Fi modem sleep while waking immediately from the app, night schedule, or physical button.
 
 ## DBeaver
 

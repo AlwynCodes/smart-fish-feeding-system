@@ -37,11 +37,12 @@ return [
 
     'feedsense' => [
         'device_id' => env('FEEDSENSE_DEVICE_ID', 'pond-feeder-01'),
+        'default_passcode' => env('FEEDSENSE_DEFAULT_PASSCODE', '123456'),
         'mqtt_host' => env('MQTT_HOST', 'broker.mqtty.com'),
         'mqtt_port' => env('MQTT_PORT', 8883),
         'mqtt_username' => env('MQTT_USERNAME'),
         'mqtt_password' => env('MQTT_PASSWORD'),
-        'milliseconds_per_gram' => env('FEED_MILLISECONDS_PER_GRAM', 80),
+        'milliseconds_per_gram' => (float) env('FEED_MILLISECONDS_PER_GRAM', 28.22),
     ],
 
 ];
