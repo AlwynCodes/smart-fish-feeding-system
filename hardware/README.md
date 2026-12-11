@@ -25,11 +25,13 @@ switch between **GPIO 32** and **GND**, and the open switch between **GPIO 33**
 and **GND**. The firmware uses `INPUT_PULLUP`, so each switch reads LOW when
 the gate reaches its endpoint; no external resistor is needed.
 
-The servo stays driven for up to **10 seconds** while seeking either endpoint.
-If the target switch has not activated after **2 seconds**, the firmware briefly
-commands the midpoint angle, then retries the requested open or closed angle.
-This recovery repeats until the target switch activates or the 10-second limit
-expires, when the servo detaches. Mount and test both switches with the feed
+The servo opens to **80 degrees** and seeks either endpoint for up to **5
+seconds**. If the closed switch has not activated after **1 second**, the
+firmware commands a full reverse to the 80-degree open position. Once the open
+switch confirms that position, it commands closed again. This repeats until
+the closed switch activates or the 5-second limit expires, when the servo
+detaches. The open movement also stops when its endpoint switch activates or
+the 5-second limit expires. Mount and test both switches with the feed
 removed, and ensure the gate/linkage cannot jam against the servo.
 
 ### Offline manual feed button
@@ -70,7 +72,7 @@ STATUS
 `FEED 3000` does the same with an explicit 3-second duration. Durations from 1
 to 60000 ms are accepted. `STATUS` reports whether a cycle is running.
 
-The firmware starts with `CLOSED_ANGLE = 0` and `OPEN_ANGLE = 90` in
+The firmware starts with `CLOSED_ANGLE = 0` and `OPEN_ANGLE = 80` in
 `firmware/src/main.cpp`. Adjust these to match your feeder gate, testing with
 the feed removed first. An SG90 is a positional servo: it moves to an angle and
 holds there; the open duration controls how long the gate stays open, not how

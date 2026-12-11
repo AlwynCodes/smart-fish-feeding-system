@@ -77,7 +77,7 @@ The Android project wraps the hosted dashboard in a WebView and provides a nativ
 
 The PlatformIO firmware targets an ESP32 DevKit and uses the Arduino framework, ESP32Servo, PubSubClient, ArduinoJson, and NimBLE-Arduino. The prototype uses an SG90 positional servo on GPIO 18. The firmware also supports a manual button on GPIO 27, status LEDs on GPIOs 25 and 26, and endpoint switches on GPIO 32 (closed) and GPIO 33 (open).
 
-For either endpoint, the firmware commands the target angle for up to 10 seconds. If the matching limit switch has not activated after 2 seconds, it briefly commands the midpoint angle and retries the target. It stops driving when the target switch confirms the position, when both endpoint switches report active, or when the 10-second limit expires. The normally-open switches connect their GPIO pin to GND and use the ESP32 internal pull-up. See [hardware/README.md](hardware/README.md) for wiring and safe test guidance.
+The open target is 80 degrees. Each movement runs for up to 5 seconds and stops when its endpoint switch confirms the position. During closing, if the closed switch is not reached within 1 second, the firmware reverses to the fully open position and then retries closing. This repeats until closed is confirmed or the 5-second limit expires. If both endpoint switches report active, the firmware detaches the servo as a fault response. The normally-open switches connect their GPIO pin to GND and use the ESP32 internal pull-up. See [hardware/README.md](hardware/README.md) for wiring and safe test guidance.
 
 ## Data and measurement notes
 
