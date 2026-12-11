@@ -14,6 +14,18 @@ class MobileFeederSystemTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_farmer_dashboard_renders_without_removed_messaging_routes(): void
+    {
+        $farmer = User::factory()->create([
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($farmer)
+            ->get(route('farmer.dashboard'))
+            ->assertOk();
+    }
+
     public function test_default_seeder_creates_default_farmer_and_pairs_default_feeder(): void
     {
         $this->seed(UserSeeder::class);

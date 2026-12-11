@@ -21,19 +21,6 @@
 
     $navigationItems = [];
 
-    $unreadMessages = 0;
-
-    if ($user->isFarmer()) {
-        $unreadMessages = \App\Models\FarmerMessage::query()
-            ->whereNull('read_at')
-            ->where('sender_id', '!=', $user->id)
-            ->whereHas('conversation', function ($query) use ($user) {
-                $query->where('first_farmer_id', $user->id)
-                    ->orWhere('second_farmer_id', $user->id);
-            })
-            ->count();
-    }
-
     if ($user->isAdmin()) {
         $navigationItems[] = [
             'label' => 'Dashboard',
@@ -54,14 +41,6 @@
             'url' => route('farmer.dashboard'),
             'active' => request()->routeIs('farmer.dashboard'),
             'icon' => 'dashboard',
-        ];
-
-        $navigationItems[] = [
-            'label' => 'Messages',
-            'url' => route('messages.index'),
-            'active' => request()->routeIs('messages.*'),
-            'icon' => 'messages',
-            'unread' => $unreadMessages,
         ];
 
         $navigationItems[] = [
@@ -900,21 +879,6 @@
                                 </svg>
                                 @break
 
-                                @case('messages')
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="20"
-                                    height="20"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z"/>
-                                </svg>
-                                @break
-
                         @endswitch
 
                     </span>
@@ -1596,21 +1560,6 @@
                                     </svg>
                                     @break
 
-                                    @case('messages')
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        width="20"
-                                        height="20"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    >
-                                        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-.99L3 21l1.99-5.5A8.5 8.5 0 1 1 21 11.5Z"/>
-                                    </svg>
-                                    @break
-
                             @endswitch
 
                         </span>
@@ -1688,10 +1637,5 @@
         </aside>
 
     </div>
-
-    {{-- FLOATING MESSENGER FOR FARMER ACCOUNTS --}}
-@if ($user->isFarmer())
-    @include('components.farmer-chat-widget')
-@endif
 
 </nav>
