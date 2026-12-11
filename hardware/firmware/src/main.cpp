@@ -25,13 +25,16 @@ constexpr char MQTT_PASSWORD[] = "";
 // SG90 positional servo on the feeder gate. Adjust these angles to match the
 // actual closed/open positions of the mechanism without forcing the linkage.
 constexpr int SERVO_PIN = 18;
+constexpr int CLOSE_LIMIT_SWITCH_PIN = 32; // Microswitch to GND (LOW = gate closed)
+constexpr int OPEN_LIMIT_SWITCH_PIN = 33; // Microswitch to GND (LOW = gate open)
 constexpr int GREEN_LED_PIN = 25;   // Blinks while dispensing or identifying
 constexpr int RED_LED_PIN = 26;     // Heartbeat burst while awake; off in Eco Sleep
 constexpr int FEED_BUTTON_PIN = 27; // Button from GPIO to GND, active-low
 constexpr unsigned long BUTTON_DEBOUNCE_MS = 50;
 constexpr unsigned long PASSCODE_RESET_HOLD_MS = 10000;
-constexpr unsigned long SERVO_DETACH_DELAY_MS = 10000; // 10s jam-recovery hold before detaching servo
-constexpr unsigned long SERVO_REASSERT_INTERVAL_MS = 250;
+constexpr unsigned long SERVO_MOVE_MAX_MS = 10000;
+constexpr unsigned long SERVO_RETRY_INTERVAL_MS = 2000;
+constexpr unsigned long SERVO_REVERSE_PULSE_MS = 350;
 constexpr bool ENABLE_STATUS_LEDS = true; // Keep external status LEDs active while awake; built-in board LED stays off
 constexpr unsigned long IDENTIFY_DURATION_MS = 3500;
 constexpr unsigned long RED_BURST_INTERVAL_MS = 3000;
@@ -39,6 +42,7 @@ constexpr unsigned long LED_BLINK_HALF_PERIOD_MS = 100;
 constexpr unsigned long RED_BURST_DURATION_MS = 600;
 constexpr int CLOSED_ANGLE = 0;
 constexpr int OPEN_ANGLE = 90;
+constexpr int HALF_OPEN_ANGLE = (CLOSED_ANGLE + OPEN_ANGLE) / 2;
 constexpr unsigned long DEFAULT_FEED_DURATION_MS = 564; // ~20 g at calibrated 28.22 ms/g
 constexpr unsigned long MAX_FEED_DURATION_MS = 60000;
 constexpr char MQTT_HOST[] = "g34c039c.ala.asia-southeast1.emqxsl.com";
@@ -85,8 +89,10 @@ long lastDispensedMinuteKey = -1;
 
 bool servoDetachPending = false;
 unsigned long servoDetachAt = 0;
-unsigned long lastServoReassertAt = 0;
+unsigned long servoRetryAt = 0;
+unsigned long servoRetryPhaseAt = 0;
 int lastTargetAngle = CLOSED_ANGLE;
+bool servoRetryingReverse = false;
 unsigned long identifyUntil = 0;
 
 bool mqttClockReady = false;
@@ -127,37 +133,65 @@ void publishDeviceStatus(bool retain = true);
 void publishBleStatus(const char *authEvent = nullptr, const char *errorMsg = nullptr);
 void setSleepMode(bool sleeping, bool fromSchedule);
 
-void moveServo(int angle, bool detachAfterMove) {
+void moveServo(int angle) {
+    const unsigned long now = millis();
     lastTargetAngle = angle;
     if (!feederServo.attached()) {
         feederServo.setPeriodHertz(50);
         feederServo.attach(SERVO_PIN, 500, 2400);
     }
     feederServo.write(angle);
-    if (detachAfterMove) {
-        servoDetachPending = true;
-        servoDetachAt = millis() + SERVO_DETACH_DELAY_MS;
-        lastServoReassertAt = millis();
-    } else {
-        servoDetachPending = false;
-    }
+    servoDetachPending = true;
+    servoDetachAt = now + SERVO_MOVE_MAX_MS;
+    servoRetryAt = now + SERVO_RETRY_INTERVAL_MS;
+    servoRetryingReverse = false;
 }
 
 void updateServoIdlePower() {
-    if (!isFeeding && servoDetachPending) {
-        const unsigned long now = millis();
-        if (now >= servoDetachAt) {
-            servoDetachPending = false;
-            if (feederServo.attached()) {
-                feederServo.detach();
-            }
-        } else if (now - lastServoReassertAt >= SERVO_REASSERT_INTERVAL_MS) {
-            // Re-assert closed angle during the 10s window so jammed linkage keeps forcing back.
-            lastServoReassertAt = now;
-            if (feederServo.attached()) {
-                feederServo.write(lastTargetAngle);
-            }
+    if (!servoDetachPending) return;
+    const unsigned long now = millis();
+
+    const bool closeSwitchActive = digitalRead(CLOSE_LIMIT_SWITCH_PIN) == LOW;
+    const bool openSwitchActive = digitalRead(OPEN_LIMIT_SWITCH_PIN) == LOW;
+    if (closeSwitchActive && openSwitchActive) {
+        Serial.println("SERVO_POSITION_ERROR; both limit switches are active, stopping servo.");
+        servoDetachPending = false;
+        if (feederServo.attached()) feederServo.detach();
+        return;
+    }
+
+    const bool targetReached = lastTargetAngle == CLOSED_ANGLE ? closeSwitchActive : openSwitchActive;
+    if (targetReached) {
+        servoDetachPending = false;
+        if (feederServo.attached()) feederServo.detach();
+        Serial.printf("SERVO_POSITION_CONFIRMED; reached %s position.\n",
+                      lastTargetAngle == CLOSED_ANGLE ? "closed" : "open");
+        return;
+    }
+
+    if (static_cast<long>(now - servoDetachAt) >= 0) {
+        servoDetachPending = false;
+        if (feederServo.attached()) {
+            feederServo.detach();
         }
+        Serial.printf("SERVO_POSITION_TIMEOUT; %s limit switch was not reached within 10 seconds.\n",
+                      lastTargetAngle == CLOSED_ANGLE ? "closed" : "open");
+        return;
+    }
+
+    if (servoRetryingReverse) {
+        if (static_cast<long>(now - servoRetryPhaseAt) >= 0) {
+            if (feederServo.attached()) feederServo.write(lastTargetAngle);
+            servoRetryingReverse = false;
+            servoRetryAt = now + SERVO_RETRY_INTERVAL_MS;
+        }
+        return;
+    }
+
+    if (static_cast<long>(now - servoRetryAt) >= 0) {
+        if (feederServo.attached()) feederServo.write(HALF_OPEN_ANGLE);
+        servoRetryingReverse = true;
+        servoRetryPhaseAt = now + SERVO_REVERSE_PULSE_MS;
     }
 }
 
@@ -877,10 +911,10 @@ void updateStatusLeds() {
 }
 
 void closeGate() {
-    moveServo(CLOSED_ANGLE, true);
     isFeeding = false;
+    moveServo(CLOSED_ANGLE);
     updateStatusLeds();
-    Serial.println("FEEDING_COMPLETED; gate closed (servo PWM will detach once settled)");
+    Serial.println("FEEDING_COMPLETED; closing gate (up to 10s with 2s reverse-and-retry if unconfirmed)");
     if (!activeCommandId.isEmpty()) {
         lastRemoteCommandId = activeCommandId;
         lastRemoteCommandResult = "completed";
@@ -903,7 +937,7 @@ void startFeeding(unsigned long durationMs) {
     feedDurationMs = durationMs;
     feedingStartedAt = millis();
     isFeeding = true;
-    moveServo(OPEN_ANGLE, false);
+    moveServo(OPEN_ANGLE);
     updateStatusLeds();
     Serial.printf("FEEDING_STARTED; gate open for %lu ms\n", feedDurationMs);
     publishDeviceStatus();
@@ -918,7 +952,7 @@ void toggleManualFeeding() {
 
     isFeeding = true;
     feedDurationMs = 0; // Manual cycle stays open until the next button press.
-    moveServo(OPEN_ANGLE, false);
+    moveServo(OPEN_ANGLE);
     updateStatusLeds();
     Serial.println("Manual feed started; press the button again to stop.");
     publishDeviceStatus();
@@ -1101,6 +1135,8 @@ void setup() {
     pinMode(GREEN_LED_PIN, OUTPUT);
     pinMode(RED_LED_PIN, OUTPUT);
     pinMode(FEED_BUTTON_PIN, INPUT_PULLUP);
+    pinMode(CLOSE_LIMIT_SWITCH_PIN, INPUT_PULLUP);
+    pinMode(OPEN_LIMIT_SWITCH_PIN, INPUT_PULLUP);
     digitalWrite(GREEN_LED_PIN, LOW);
     digitalWrite(RED_LED_PIN, LOW);
 #ifdef LED_BUILTIN
@@ -1111,7 +1147,7 @@ void setup() {
 #endif
 
     loadSettingsFromPreferences();
-    moveServo(CLOSED_ANGLE, true);
+    moveServo(CLOSED_ANGLE);
     delay(400);
     updateServoIdlePower();
 

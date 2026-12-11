@@ -18,14 +18,30 @@ Use a **220–330 Ω resistor in series with each LED**:
 | Red LED anode (long leg) through resistor | GPIO 26 | Three fast blinks every 3 seconds while the controller is on |
 | Both LED cathodes (short leg/flat side) | GND | Shared ground |
 
+### Open/closed position switches
+
+Install a normally-open microswitch at each gate endpoint. Connect the closed
+switch between **GPIO 32** and **GND**, and the open switch between **GPIO 33**
+and **GND**. The firmware uses `INPUT_PULLUP`, so each switch reads LOW when
+the gate reaches its endpoint; no external resistor is needed.
+
+The servo stays driven for up to **10 seconds** while seeking either endpoint.
+If the target switch has not activated after **2 seconds**, the firmware briefly
+commands the midpoint angle, then retries the requested open or closed angle.
+This recovery repeats until the target switch activates or the 10-second limit
+expires, when the servo detaches. Mount and test both switches with the feed
+removed, and ensure the gate/linkage cannot jam against the servo.
+
 ### Offline manual feed button
 
 Connect a normally-open push button between **GPIO 27** and **GND**. The
 firmware uses `INPUT_PULLUP`, so no external resistor is needed. Press once to
 open the gate and start feeding; press again to close the gate and stop. The
 button cycle has no automatic timeout, so the feeder remains open until the
-second press or a reset. The button works without Wi-Fi. The existing serial
-`FEED [duration_ms]` command remains timed.
+second press or a reset. The servo still stops driving once the open switch
+confirms the endpoint (or after the 10-second movement limit). The button
+works without Wi-Fi. The existing serial `FEED [duration_ms]` command remains
+timed.
 
 Each LED must have its own resistor. The pins are 3.3 V GPIO outputs. The red
 LED indicates that the controller is running, not Wi-Fi/OTA connectivity; the
