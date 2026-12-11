@@ -873,3 +873,36 @@ body.dark-mode .settings-nav-pill.active {
     border-color: #2585C7;
     color: #FFFFFF;
 }
+
+.phone-app,
+.screen,
+.panel,
+.settings-panel,
+.settings-group,
+.form-field,
+.schedule-form-row > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.phone-app,
+.screen {
+    overflow-x: hidden;
+}
+
+.form-field input,
+.form-field select,
+.switcher-bar select,
+.feeder-id-badge,
+.button-row,
+#discovered-feeders-list button,
+#home-discovered-list button {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.settings-group[hidden] {
+    display: none !important;
+}

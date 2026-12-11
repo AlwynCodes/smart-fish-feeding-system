@@ -1365,14 +1365,15 @@
     wireDiscoverButton('#discover-feeders-btn', '#discovered-feeders-list');
     wireDiscoverButton('#home-discover-btn', '#home-discovered-list');
 
-    document.querySelectorAll('[data-settings-target]').forEach(pill => {
+    document.querySelectorAll('[data-settings-group]').forEach(pill => {
         pill.addEventListener('click', () => {
-            document.querySelectorAll('[data-settings-target]').forEach(p => p.classList.remove('active'));
-            pill.classList.add('active');
-            const target = document.getElementById(pill.dataset.settingsTarget);
-            if (target) {
-                target.scrollIntoView({behavior: 'smooth', block: 'start'});
-            }
+            const group = pill.dataset.settingsGroup;
+            document.querySelectorAll('[data-settings-group]').forEach(p => p.classList.toggle('active', p.dataset.settingsGroup === group));
+            document.querySelectorAll('[data-settings-panel]').forEach(panel => {
+                const match = panel.dataset.settingsPanel === group;
+                panel.hidden = !match;
+                panel.classList.toggle('active', match);
+            });
         });
     });
 
