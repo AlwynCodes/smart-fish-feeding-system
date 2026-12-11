@@ -13,19 +13,17 @@
         }
 
         .community-page {
-            min-height: 100vh;
-            padding: 32px 30px 55px;
-            background: var(--fs-bg);
-            color: var(--fs-text);
-        }
+        min-height: 100vh;
+        padding: 32px 30px 55px;
+        background: #F1F6FC;
+        color: var(--fs-text);
+    }
 
         .community-container {
             width: 100%;
             max-width: 1500px;
             margin: 0 auto;
         }
-
-        /* PAGE HEADER */
 
         .community-header {
             display: flex;
@@ -94,8 +92,6 @@
             color: var(--fs-primary);
         }
 
-        /* FLASH MESSAGES */
-
         .community-flash {
             margin-bottom: 18px;
             padding: 13px 16px;
@@ -117,6 +113,122 @@
             color: #B93845;
         }
 
+        /* SEARCH */
+
+        .community-search-panel {
+            padding: 20px 22px;
+            border: 1px solid var(--fs-border);
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: var(--fs-shadow);
+        }
+
+        .community-search-label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--fs-ocean);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .community-search-row {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .community-search-input-wrap {
+            position: relative;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .community-search-icon {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            width: 17px;
+            height: 17px;
+            color: #8B9BAB;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .community-search-input {
+            display: block;
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 14px 11px 42px;
+            border: 1px solid var(--fs-border);
+            border-radius: 9px;
+            outline: none;
+            background: #F8FAFC;
+            color: var(--fs-ocean);
+            font-size: 12px;
+            box-sizing: border-box;
+            transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+        }
+
+        .community-search-input:focus {
+            border-color: var(--fs-primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(37,133,199,.10);
+        }
+
+        .community-search-input::placeholder {
+            color: #9AA8B6;
+        }
+
+        .community-search-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .community-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .18s ease;
+        }
+
+        .community-button-primary {
+            background: var(--fs-primary);
+            color: #fff;
+        }
+
+        .community-button-primary:hover {
+            background: #1D6FA8;
+        }
+
+        .community-button-light {
+            border-color: var(--fs-border);
+            background: #fff;
+            color: #687D91;
+        }
+
+        .community-button-light:hover {
+            border-color: #B9DDF4;
+            background: #F7FBFE;
+            color: var(--fs-primary);
+        }
+
+        .community-search-help {
+            margin-top: 9px;
+            color: #93A1AF;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
         /* RESULTS */
 
         .community-results {
@@ -127,7 +239,6 @@
             background: #FFFFFF;
             box-shadow: var(--fs-shadow);
         }
-
         .community-section-heading {
             display: flex;
             align-items: center;
@@ -178,7 +289,7 @@
             border: 1px solid #DCE6F0;
             border-radius: 15px;
             background: #fff;
-            box-shadow: 0 5px 20px rgba(20,45,74,.065);
+            box-shadow: 0 5px 20px rgba(20, 45, 74, .065);
             transition: transform .2s ease, box-shadow .2s ease;
         }
 
@@ -222,7 +333,7 @@
             z-index: 2;
             display: flex;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: space-between;
             gap: 10px;
             margin-top: 0;
         }
@@ -252,6 +363,45 @@
             height: 100%;
             object-fit: cover;
             border-radius: 50%;
+        }
+
+        .farmer-card-follow {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 3px;
+        }
+
+        .farmer-follow-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 34px;
+            padding: 0 13px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: var(--fs-primary);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all .18s ease;
+        }
+
+        .farmer-follow-button:hover {
+            background: #1D6FA8;
+        }
+
+        .farmer-follow-button.is-following {
+            border-color: #D8E9F6;
+            background: #F3F9FE;
+            color: var(--fs-primary);
+        }
+
+        .farmer-follow-button.is-following:hover {
+            border-color: #B9DDF4;
+            background: #E7F3FC;
         }
 
         .farmer-card-information {
@@ -323,11 +473,9 @@
             font-style: italic;
         }
 
-        /* EXPERIENCE */
-
         .farmer-card-stats {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             margin-top: auto;
             padding-top: 14px;
             border-top: 1px solid #EDF2F7;
@@ -337,6 +485,10 @@
             min-width: 0;
             padding: 0 5px;
             text-align: center;
+        }
+
+        .farmer-card-stat + .farmer-card-stat {
+            border-left: 1px solid #EDF2F7;
         }
 
         .farmer-card-stat-value {
@@ -354,8 +506,6 @@
             letter-spacing: .04em;
             text-transform: uppercase;
         }
-
-        /* PROFILE LINK */
 
         .farmer-card-profile-link {
             display: flex;
@@ -487,6 +637,23 @@
                 margin-bottom: 21px;
             }
 
+            .community-search-panel {
+                padding: 17px;
+            }
+
+            .community-search-row {
+                flex-direction: column;
+            }
+
+            .community-search-actions {
+                display: grid;
+                grid-template-columns: 1fr auto;
+            }
+
+            .community-search-actions .community-button {
+                padding: 0 13px;
+            }
+
             .farmer-card-grid {
                 grid-template-columns: 1fr;
             }
@@ -510,12 +677,15 @@
 
         @media (prefers-reduced-motion: reduce) {
             .community-back-link,
+            .community-button,
             .farmer-card,
+            .farmer-follow-button,
             .farmer-card-profile-link {
                 transition: none;
             }
         }
     </style>
+
 
     <div class="community-page">
         <div class="community-container">
@@ -544,6 +714,7 @@
                 </a>
             </header>
 
+
             {{-- FLASH MESSAGES --}}
             @if (session('success'))
                 <div class="community-flash community-flash-success">
@@ -557,7 +728,10 @@
                 </div>
             @endif
 
-            {{-- COMMUNITY FARMERS --}}
+
+            
+
+            {{-- RESULTS --}}
             <section class="community-results">
 
                 <div class="community-section-heading">
@@ -567,15 +741,19 @@
                         </h2>
 
                         <p class="community-section-caption">
-                            Meet farmers who are part of the FeedSense community.
+                            @if ($search !== '')
+                                Showing search results for "{{ $search }}"
+                            @else
+                                Meet farmers who are part of the FeedSense community.
+                            @endif
                         </p>
                     </div>
 
                     <span class="community-count">
-                        {{ $farmers->total() }}
-                        {{ Str::plural('farmer', $farmers->total()) }}
+                        {{ $farmers->total() }} {{ Str::plural('farmer', $farmers->total()) }}
                     </span>
                 </div>
+
 
                 @if ($farmers->count() > 0)
 
@@ -586,26 +764,27 @@
                                 $profile = $farmer->farmerProfile;
                                 $displayName = $profile->display_name ?: $farmer->name;
                                 $initial = strtoupper(substr($displayName, 0, 1));
+                                $isFollowing = (bool) $farmer->is_followed_by_viewer;
                                 $publicProfileUrl = route('farmers.show', $farmer);
                             @endphp
 
                             <article class="farmer-card">
 
-                                {{-- COVER PHOTO --}}
+                                {{-- COVER --}}
                                 <div class="farmer-card-cover">
                                     @if ($profile->cover_photo_path)
                                         <img
                                             src="{{ asset('storage/' . $profile->cover_photo_path) }}"
                                             alt="{{ $displayName }} cover photo"
                                         >
-
                                         <div class="farmer-card-cover-overlay"></div>
                                     @endif
                                 </div>
 
+
                                 <div class="farmer-card-body">
 
-                                    {{-- PROFILE AVATAR --}}
+                                    {{-- AVATAR AND FOLLOW BUTTON --}}
                                     <div class="farmer-card-top">
                                         <a
                                             href="{{ $publicProfileUrl }}"
@@ -621,7 +800,41 @@
                                                 {{ $initial }}
                                             @endif
                                         </a>
+
+                                        <div class="farmer-card-follow">
+                                            @if ($isFollowing)
+                                                <form
+                                                    action="{{ route('farmers.unfollow', $farmer) }}"
+                                                    method="POST"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button
+                                                        type="submit"
+                                                        class="farmer-follow-button is-following"
+                                                        onclick="return confirm('Are you sure you want to unfollow this farmer?')"
+                                                    >
+                                                        <span aria-hidden="true">✓</span>
+                                                        Following
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <form
+                                                    action="{{ route('farmers.follow', $farmer) }}"
+                                                    method="POST"
+                                                >
+                                                    @csrf
+
+                                                    <button type="submit" class="farmer-follow-button">
+                                                        <span aria-hidden="true">+</span>
+                                                        Follow
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </div>
+
 
                                     {{-- FARMER DETAILS --}}
                                     <div class="farmer-card-information">
@@ -667,24 +880,33 @@
                                         </p>
                                     </div>
 
-                                    {{-- YEARS OF EXPERIENCE --}}
+
+                                    {{-- FARMER STATISTICS --}}
                                     <div class="farmer-card-stats">
+                                        <div class="farmer-card-stat">
+                                            <p class="farmer-card-stat-value">
+                                                {{ number_format($farmer->followers_count) }}
+                                            </p>
+                                            <p class="farmer-card-stat-label">Followers</p>
+                                        </div>
+
+                                        <div class="farmer-card-stat">
+                                            <p class="farmer-card-stat-value">
+                                                {{ number_format($farmer->following_count) }}
+                                            </p>
+                                            <p class="farmer-card-stat-label">Following</p>
+                                        </div>
+
                                         <div class="farmer-card-stat">
                                             <p class="farmer-card-stat-value">
                                                 {{ $profile->experience_years ?? 0 }}
                                             </p>
-
-                                            <p class="farmer-card-stat-label">
-                                                Years Experience
-                                            </p>
+                                            <p class="farmer-card-stat-label">Years Exp.</p>
                                         </div>
                                     </div>
 
-                                    {{-- PUBLIC PROFILE LINK --}}
-                                    <a
-                                        href="{{ $publicProfileUrl }}"
-                                        class="farmer-card-profile-link"
-                                    >
+
+                                    <a href="{{ $publicProfileUrl }}" class="farmer-card-profile-link">
                                         View Farmer Profile
                                         <span aria-hidden="true">&rarr;</span>
                                     </a>
@@ -694,6 +916,7 @@
                         @endforeach
 
                     </div>
+
 
                     {{-- PAGINATION --}}
                     <div class="community-pagination">
@@ -720,17 +943,28 @@
                             </svg>
                         </div>
 
-                        <h3>No farmers available</h3>
+                        <h3>No farmers found</h3>
 
                         <p>
-                            There are currently no public farmer profiles to display.
-                            Please check again later.
+                            We couldn't find any public farmer profiles matching your search.
+                            Try a different name, farm, or location.
                         </p>
+
+                        @if ($search !== '')
+                            <a
+                                href="{{ route('farmers.discover') }}"
+                                class="community-button community-button-primary"
+                                style="margin-top: 17px;"
+                            >
+                                View All Farmers
+                            </a>
+                        @endif
                     </div>
 
                 @endif
 
             </section>
+
 
             {{-- PRIVACY NOTICE --}}
             <div class="community-privacy">
@@ -738,11 +972,10 @@
 
                 <div>
                     <h3>Your privacy matters</h3>
-
                     <p>
                         Only active farmers with public profiles appear here.
-                        Viewing another farmer's profile does not give them access to your
-                        private ponds, sensor readings, alerts, or monitoring records.
+                        Following another user does not give them access to your
+                        private ponds, feeder settings, or feeding records.
                     </p>
                 </div>
             </div>

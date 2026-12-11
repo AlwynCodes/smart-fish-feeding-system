@@ -19,6 +19,8 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'active_feeder_id',
+        'preferred_portion_g',
     ];
 
     protected $hidden = [
@@ -32,7 +34,42 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'preferred_portion_g' => 'float',
         ];
+    }
+
+    public function feeders(): BelongsToMany
+    {
+        return $this->belongsToMany(Feeder::class)
+            ->withPivot('nickname')
+            ->withTimestamps();
+    }
+
+    public function activeFeeder(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Feeder::class, 'active_feeder_id');
+    }
+
+    public function resolveActiveFeeder(): ?Feeder
+    {
+        $feeders = $this->feeders()->orderBy('feeder_user.id')->get();
+        if ($feeders->isEmpty()) {
+            if ($this->active_feeder_id !== null) {
+                $this->forceFill(['active_feeder_id' => null])->saveQuietly();
+            }
+
+            return null;
+        }
+
+        $current = $feeders->firstWhere('id', $this->active_feeder_id);
+        if ($current) {
+            return $current;
+        }
+
+        $first = $feeders->first();
+        $this->forceFill(['active_feeder_id' => $first->id])->saveQuietly();
+
+        return $first;
     }
 
     public function isAdmin(): bool
@@ -40,9 +77,14 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isUser(): bool
+    {
+        return $this->role === 'user';
+    }
+
     public function isFarmer(): bool
     {
-        return $this->role === 'farmer';
+        return $this->role === 'user' || $this->role === 'farmer';
     }
 
     /**

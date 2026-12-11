@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Feeder;
+use App\Models\FeederStatus;
+use App\Models\MobileFeedEvent;
 use App\Models\Pond;
 use App\Models\User;
 use App\Models\Sensor;
@@ -28,16 +31,54 @@ class PondController extends Controller
 
     public function index(Request $request): View
     {
-        $ponds = $this->pondsFor($request->user())
+        $user = $request->user();
+        $ponds = $this->pondsFor($user)
             ->latest()
             ->paginate(10);
 
-        return view('ponds.index', compact('ponds'));
+        $feeders = $user->isAdmin()
+            ? Feeder::with('users')->latest()->get()
+            : $user->feeders()->orderBy('feeder_user.id')->get();
+
+        $statuses = FeederStatus::whereIn('device_id', $feeders->pluck('device_id'))
+            ->get()
+            ->keyBy('device_id');
+
+        $activeFeederPonds = $feeders->map(function (Feeder $feeder) use ($statuses, $user) {
+            $status = $statuses->get($feeder->device_id);
+            $online = $status
+                && $status->online
+                && $status->last_seen_at?->greaterThan(now()->subSeconds(60));
+            $lastFeed = MobileFeedEvent::where('device_id', $feeder->device_id)
+                ->latest()
+                ->first();
+            $owner = $user->isAdmin() ? $feeder->users->first() : $user;
+            $pondName = $user->isAdmin()
+                ? ($owner?->pivot?->nickname ?: $feeder->name)
+                : ($feeder->pivot?->nickname ?: $feeder->name);
+
+            return (object) [
+                'id' => $feeder->id,
+                'device_id' => $feeder->device_id,
+                'pond_name' => $pondName,
+                'owner_name' => $owner?->name ?? 'Unassigned',
+                'mac' => $status?->payload['mac'] ?? null,
+                'wifi_ssid' => $status?->payload['wifi_ssid'] ?? null,
+                'ip' => $status?->payload['ip'] ?? null,
+                'online' => (bool) $online,
+                'sleeping' => (bool) ($status?->payload['sleeping'] ?? $feeder->is_sleeping),
+                'feeding' => (bool) ($status?->payload['feeding'] ?? false),
+                'last_seen_at' => $status?->last_seen_at,
+                'last_feed' => $lastFeed,
+            ];
+        });
+
+        return view('ponds.index', compact('ponds', 'activeFeederPonds'));
     }
 
     public function create(): View
     {
-        $farmers = User::where('role', 'farmer')
+        $farmers = User::where('role', 'user')
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -75,7 +116,7 @@ class PondController extends Controller
         if ($user->isAdmin()) {
             $rules['farmer_id'] = [
                 'required',
-                Rule::exists('users', 'id')->where('role', 'farmer'),
+                Rule::exists('users', 'id')->where('role', 'user'),
             ];
         }
 
@@ -196,7 +237,7 @@ class PondController extends Controller
     {
         $this->authorizePond($request, $pond);
 
-        $farmers = User::where('role', 'farmer')
+        $farmers = User::where('role', 'user')
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -237,7 +278,7 @@ class PondController extends Controller
         if ($user->isAdmin()) {
             $rules['farmer_id'] = [
                 'required',
-                Rule::exists('users', 'id')->where('role', 'farmer'),
+                Rule::exists('users', 'id')->where('role', 'user'),
             ];
         }
 

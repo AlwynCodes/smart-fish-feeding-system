@@ -34,7 +34,7 @@ class FarmerPublicProfileController extends Controller
         $profile = $farmer->farmerProfile;
 
         $followersCount = $farmer->farmerFollowers()
-            ->where('users.role', 'farmer')
+            ->where('users.role', 'user')
             ->where('users.is_active', true)
             ->whereHas('farmerProfile', function ($query) {
                 $query->where('is_public', true);
@@ -42,7 +42,7 @@ class FarmerPublicProfileController extends Controller
             ->count();
 
         $followingCount = $farmer->followingFarmers()
-            ->where('users.role', 'farmer')
+            ->where('users.role', 'user')
             ->where('users.is_active', true)
             ->whereHas('farmerProfile', function ($query) {
                 $query->where('is_public', true);

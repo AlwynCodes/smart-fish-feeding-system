@@ -649,15 +649,15 @@
 
                 <p class="hw-hero-description">
                     Explore the FeedSense Basic Package, including
-                    water quality monitoring, automated feeding,
+                    automated fish feeding, mobile app control,
                     system connectivity, and installation.
                 </p>
 
                 <div class="hw-actions">
 
-                    <a href="{{ route('applications.create') }}"
+                    <a href="{{ asset('FeedSense.apk') }}"
                        class="hw-button">
-                        Apply for FeedSense
+                        Download Android APK
                     </a>
 
                     <a href="#package-pricing"
@@ -671,7 +671,7 @@
 
                     <div class="hw-hero-benefit">
                         <span>✓</span>
-                        Water Quality Monitoring
+                        Active Pond Monitoring
                     </div>
 
                     <div class="hw-hero-benefit">
@@ -711,7 +711,7 @@
 
             <p class="hw-copy">
                 The FeedSense Basic Package combines essential
-                water quality monitoring and automated fish feeding.
+                mobile-controlled automated fish feeding and live pond monitoring.
                 Its connected components help farmers observe
                 pond conditions and organize routine feeding activities.
             </p>
@@ -751,30 +751,30 @@
             <div class="hw-grid">
 
 
-                <!-- WATER MONITORING -->
+                <!-- POND FEEDER MONITORING -->
                 <article class="hw-card">
 
-                    <div class="hw-icon">💧</div>
+                    <div class="hw-icon">📡</div>
 
                     <h3 class="hw-card-title">
-                        Water Quality Monitoring
+                        Active Pond Monitoring
                     </h3>
 
                     <p class="hw-card-description">
-                        Monitor important water conditions to help
-                        farmers stay informed about their fishpond environment.
+                        Monitor active paired ponds and live ESP32 feeder connectivity
+                        directly from the web dashboard.
                     </p>
 
                     <ul class="hw-feature-list">
 
                         <li>
                             <span class="hw-check">✓</span>
-                            <span>Dissolved oxygen monitoring</span>
+                            <span>Wi-Fi &amp; Bluetooth feeder control</span>
                         </li>
 
                         <li>
                             <span class="hw-check">✓</span>
-                            <span>Water temperature monitoring</span>
+                            <span>Eco Sleep battery optimization</span>
                         </li>
 
                         <li>
@@ -995,7 +995,7 @@
                         <div class="hw-summary-item">
                             <span class="hw-check">✓</span>
                             <span>
-                                Dissolved oxygen and water temperature monitoring
+                                ESP32 automated feeder with servo jam-recovery and mobile app control
                             </span>
                         </div>
 
@@ -1033,9 +1033,9 @@
                     <!-- APPLY CTA -->
                     <div class="hw-pricing-cta">
 
-                        <a href="{{ route('applications.create') }}"
+                        <a href="{{ asset('FeedSense.apk') }}"
                            class="hw-button">
-                            Apply for FeedSense Basic
+                            Download Android APK
                         </a>
 
                         <p>
@@ -1167,9 +1167,9 @@
 
             <div class="hw-actions" style="justify-content:center;">
 
-                <a href="{{ route('applications.create') }}"
+                <a href="{{ asset('FeedSense.apk') }}"
                    class="hw-button hw-button-outline">
-                    Apply for FeedSense
+                    Download Android APK
                 </a>
 
             </div>

@@ -80,7 +80,7 @@
                                 </div>
 
                                 <p class="mt-2 text-sm text-gray-600">
-                                    {{ $data['message'] ?? 'A sensor alert was generated.' }}
+                                    {{ $data['message'] ?? 'A system notification was generated.' }}
                                 </p>
 
                                 <div class="mt-3 text-xs text-gray-500 space-y-1">

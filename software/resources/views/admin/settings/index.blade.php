@@ -157,66 +157,8 @@
                 </section>
 
                 <!-- Operational Settings -->
-                <section class="bg-white shadow-sm rounded-xl border border-gray-200 p-6 mb-6">
-                    <div class="mb-5">
-                        <h3 class="text-lg font-semibold text-gray-800">
-                            Operational Settings
-                        </h3>
-                        <p class="text-sm text-gray-500">
-                            Configure sensor simulation for development and demonstration.
-                        </p>
-                    </div>
-
-                    <div class="space-y-5">
-                        <label class="flex items-center justify-between gap-4">
-                            <div>
-                                <span class="block text-sm font-medium text-gray-800">
-                                    Enable Sensor Simulation
-                                </span>
-                                <span class="text-sm text-gray-500">
-                                    Allow the system to generate simulated sensor readings.
-                                </span>
-                            </div>
-
-                            <input
-                                type="hidden"
-                                name="sensor_simulation_enabled"
-                                value="0"
-                            >
-                            <input
-                                type="checkbox"
-                                name="sensor_simulation_enabled"
-                                value="1"
-                                {{ old('sensor_simulation_enabled', $settings['sensor_simulation_enabled']) == '1' ? 'checked' : '' }}
-                                class="rounded border-gray-300 text-green-600 shadow-sm focus:ring-green-500"
-                            >
-                        </label>
-
-                        <div>
-                            <label for="simulation_interval" class="block text-sm font-medium text-gray-700">
-                                Simulation Interval
-                            </label>
-
-                            <div class="mt-1 flex items-center gap-3">
-                                <input
-                                    type="number"
-                                    id="simulation_interval"
-                                    name="simulation_interval"
-                                    min="1"
-                                    max="60"
-                                    value="{{ old('simulation_interval', $settings['simulation_interval']) }}"
-                                    required
-                                    class="block w-32 rounded-lg border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
-                                >
-                                <span class="text-sm text-gray-500">minutes</span>
-                            </div>
-
-                            <p class="text-xs text-gray-500 mt-2">
-                                Allowed interval: 1 to 60 minutes. This setting will be connected to the scheduler in a later step.
-                            </p>
-                        </div>
-                    </div>
-                </section>
+                <input type="hidden" name="sensor_simulation_enabled" value="0">
+                <input type="hidden" name="simulation_interval" value="{{ $settings['simulation_interval'] ?? 5 }}">
 
                 <!-- Save Button -->
                 <div class="flex justify-end">

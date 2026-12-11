@@ -214,7 +214,7 @@ class FarmerApplicationController extends Controller
                 'name' => $application->name,
                 'email' => $application->email,
                 'password' => $validated['password'],
-                'role' => 'farmer',
+                'role' => 'user',
                 'is_active' => false,
             ]);
 

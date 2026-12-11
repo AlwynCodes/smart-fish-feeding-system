@@ -855,7 +855,7 @@
                     <h3>Your privacy matters</h3>
                     <p>
                         This profile displays only information the farmer chose to make public.
-                        Private ponds, sensor readings, alerts, monitoring thresholds,
+                        Private ponds, feeder settings, feeding schedules,
                         account credentials, and private farm records are not displayed here.
                     </p>
                 </div>

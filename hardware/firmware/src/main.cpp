@@ -3,6 +3,7 @@
 #include <ESP32Servo.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <WebServer.h>
 #include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 #include <ArduinoOTA.h>
@@ -29,7 +30,9 @@ constexpr int RED_LED_PIN = 26;     // Heartbeat burst while awake; off in Eco S
 constexpr int FEED_BUTTON_PIN = 27; // Button from GPIO to GND, active-low
 constexpr unsigned long BUTTON_DEBOUNCE_MS = 50;
 constexpr unsigned long PASSCODE_RESET_HOLD_MS = 10000;
-constexpr unsigned long SERVO_DETACH_DELAY_MS = 650;
+constexpr unsigned long SERVO_DETACH_DELAY_MS = 10000; // 10s jam-recovery hold before detaching servo
+constexpr unsigned long SERVO_REASSERT_INTERVAL_MS = 250;
+constexpr bool ENABLE_STATUS_LEDS = true; // Keep external status LEDs active while awake; built-in board LED stays off
 constexpr unsigned long IDENTIFY_DURATION_MS = 3500;
 constexpr unsigned long RED_BURST_INTERVAL_MS = 3000;
 constexpr unsigned long LED_BLINK_HALF_PERIOD_MS = 100;
@@ -40,7 +43,6 @@ constexpr unsigned long DEFAULT_FEED_DURATION_MS = 564; // ~20 g at calibrated 2
 constexpr unsigned long MAX_FEED_DURATION_MS = 60000;
 constexpr char MQTT_HOST[] = "g34c039c.ala.asia-southeast1.emqxsl.com";
 constexpr uint16_t MQTT_PORT = 8883;
-constexpr char FEEDER_ID[] = "pond-feeder-01";
 constexpr char DEFAULT_FEEDER_PASSCODE[] = "123456";
 constexpr unsigned long MQTT_RETRY_INTERVAL_MS = 30000;
 constexpr unsigned long MQTT_STATUS_AWAKE_INTERVAL_MS = 15000;
@@ -83,6 +85,8 @@ long lastDispensedMinuteKey = -1;
 
 bool servoDetachPending = false;
 unsigned long servoDetachAt = 0;
+unsigned long lastServoReassertAt = 0;
+int lastTargetAngle = CLOSED_ANGLE;
 unsigned long identifyUntil = 0;
 
 bool mqttClockReady = false;
@@ -98,7 +102,13 @@ unsigned long lastMqttAttemptAt = 0;
 unsigned long lastStatusPublishedAt = 0;
 unsigned long lastWifiRetryAt = 0;
 
+String feederId = "feedsense-uninitialized";
+String wifiSsid = WIFI_SSID;
+String wifiPassword = WIFI_PASSWORD;
 String feederPasscode = DEFAULT_FEEDER_PASSCODE;
+WebServer wifiPortalServer(80);
+bool wifiPortalActive = false;
+bool otaStarted = false;
 String activeCommandId;
 String lastRemoteCommandId;
 String lastRemoteCommandResult;
@@ -118,6 +128,7 @@ void publishBleStatus(const char *authEvent = nullptr, const char *errorMsg = nu
 void setSleepMode(bool sleeping, bool fromSchedule);
 
 void moveServo(int angle, bool detachAfterMove) {
+    lastTargetAngle = angle;
     if (!feederServo.attached()) {
         feederServo.setPeriodHertz(50);
         feederServo.attach(SERVO_PIN, 500, 2400);
@@ -126,16 +137,26 @@ void moveServo(int angle, bool detachAfterMove) {
     if (detachAfterMove) {
         servoDetachPending = true;
         servoDetachAt = millis() + SERVO_DETACH_DELAY_MS;
+        lastServoReassertAt = millis();
     } else {
         servoDetachPending = false;
     }
 }
 
 void updateServoIdlePower() {
-    if (!isFeeding && servoDetachPending && millis() >= servoDetachAt) {
-        servoDetachPending = false;
-        if (feederServo.attached()) {
-            feederServo.detach();
+    if (!isFeeding && servoDetachPending) {
+        const unsigned long now = millis();
+        if (now >= servoDetachAt) {
+            servoDetachPending = false;
+            if (feederServo.attached()) {
+                feederServo.detach();
+            }
+        } else if (now - lastServoReassertAt >= SERVO_REASSERT_INTERVAL_MS) {
+            // Re-assert closed angle during the 10s window so jammed linkage keeps forcing back.
+            lastServoReassertAt = now;
+            if (feederServo.attached()) {
+                feederServo.write(lastTargetAngle);
+            }
         }
     }
 }
@@ -167,6 +188,8 @@ bool isMinuteInWindow(int currentMin, int startMin, int endMin) {
 void saveSettingsToPreferences() {
     preferences.begin("feedsense", false);
     preferences.putString("passcode", feederPasscode);
+    preferences.putString("wifi_ssid", wifiSsid);
+    preferences.putString("wifi_pass", wifiPassword);
     preferences.putBool("sleeping", isSleeping);
     preferences.putBool("sleep_sched", sleepBySchedule);
     preferences.putBool("night_en", nightSleepEnabled);
@@ -241,6 +264,12 @@ void loadSettingsFromPreferences() {
     if (feederPasscode.length() < 4 || feederPasscode.length() > 32) {
         feederPasscode = DEFAULT_FEEDER_PASSCODE;
     }
+    const String savedSsid = preferences.getString("wifi_ssid", "");
+    const String savedPass = preferences.getString("wifi_pass", "");
+    if (!savedSsid.isEmpty()) {
+        wifiSsid = savedSsid;
+        wifiPassword = savedPass;
+    }
     isSleeping = preferences.getBool("sleeping", false);
     sleepBySchedule = preferences.getBool("sleep_sched", false);
     nightSleepEnabled = preferences.getBool("night_en", false);
@@ -267,7 +296,14 @@ void publishBleStatus(const char *authEvent, const char *errorMsg) {
     status["online"] = true;
     status["feeding"] = isFeeding;
     status["sleeping"] = isSleeping;
-    status["feeder"] = FEEDER_ID;
+    status["feeder"] = feederId;
+    status["mac"] = WiFi.macAddress();
+    if (WiFi.status() == WL_CONNECTED) {
+        status["wifi_ssid"] = WiFi.SSID();
+        status["ip"] = WiFi.localIP().toString();
+    } else if (!wifiSsid.isEmpty()) {
+        status["wifi_ssid"] = wifiSsid;
+    }
     status["night_enabled"] = nightSleepEnabled;
     status["night_start"] = formatMinutesHHMM(nightSleepStartMin);
     status["night_end"] = formatMinutesHHMM(nightSleepEndMin);
@@ -277,7 +313,7 @@ void publishBleStatus(const char *authEvent, const char *errorMsg) {
     if (errorMsg) {
         status["error"] = errorMsg;
     }
-    char payload[320];
+    char payload[384];
     const size_t length = serializeJson(status, payload, sizeof(payload));
     bleStatusCharacteristic->setValue(reinterpret_cast<uint8_t *>(payload), length);
     bleStatusCharacteristic->notify();
@@ -296,7 +332,9 @@ class FeedSenseBleCommand final : public BLECharacteristicCallbacks {
 };
 
 void beginBluetooth() {
-    const String bleName = String("FeedSense ") + FEEDER_ID;
+    // Keep BLE name compact (<=22 chars) so 128-bit Service UUID + name fit in 31-byte BLE packets
+    const String shortTag = feederId.length() > 6 ? feederId.substring(feederId.length() - 6) : feederId;
+    const String bleName = String("FeedSense ") + shortTag;
     BLEDevice::init(bleName.c_str());
     BLEDevice::setMTU(256);
     BLEServer *server = BLEDevice::createServer();
@@ -311,8 +349,9 @@ void beginBluetooth() {
     initialStatus["online"] = true;
     initialStatus["feeding"] = false;
     initialStatus["sleeping"] = isSleeping;
-    initialStatus["feeder"] = FEEDER_ID;
-    char initialPayload[192];
+    initialStatus["feeder"] = feederId;
+    initialStatus["mac"] = WiFi.macAddress();
+    char initialPayload[256];
     serializeJson(initialStatus, initialPayload, sizeof(initialPayload));
     bleStatusCharacteristic->setValue(initialPayload);
 
@@ -325,7 +364,7 @@ void beginBluetooth() {
 }
 
 String feederTopic(const char *suffix) {
-    return String("feedsense/") + FEEDER_ID + "/" + suffix;
+    return String("feedsense/") + feederId + "/" + suffix;
 }
 
 void publishFeedEvent(const String &commandId, const char *result, unsigned long durationMs, const char *reason = nullptr) {
@@ -372,7 +411,14 @@ void publishDeviceStatus(bool retain) {
     status["online"] = true;
     status["feeding"] = isFeeding;
     status["sleeping"] = isSleeping;
-    status["feeder"] = FEEDER_ID;
+    status["feeder"] = feederId;
+    status["mac"] = WiFi.macAddress();
+    if (WiFi.status() == WL_CONNECTED) {
+        status["wifi_ssid"] = WiFi.SSID();
+        status["ip"] = WiFi.localIP().toString();
+    } else if (!wifiSsid.isEmpty()) {
+        status["wifi_ssid"] = wifiSsid;
+    }
     status["night_enabled"] = nightSleepEnabled;
     status["night_start"] = formatMinutesHHMM(nightSleepStartMin);
     status["night_end"] = formatMinutesHHMM(nightSleepEndMin);
@@ -468,6 +514,83 @@ void executeJsonCommand(const JsonDocument &command, bool fromBle) {
         Serial.println("IDENTIFY_STARTED; blinking feeder LEDs.");
         if (fromBle) publishBleStatus("identify_ok", nullptr);
         else publishControlEvent(commandId, "identify", "completed");
+        return;
+    }
+
+    if (strcmp(action, "scan_wifi") == 0) {
+        Serial.println("Scanning nearby Wi-Fi networks...");
+        const int found = WiFi.scanNetworks(false, false, false, 150);
+        JsonDocument doc;
+        doc["online"] = true;
+        doc["feeding"] = isFeeding;
+        doc["sleeping"] = isSleeping;
+        doc["feeder"] = feederId;
+        doc["event"] = "wifi_scan";
+        JsonArray nets = doc["networks"].to<JsonArray>();
+        const int limit = found > 8 ? 8 : found;
+        for (int i = 0; i < limit; ++i) {
+            const String ssid = WiFi.SSID(i);
+            if (ssid.isEmpty()) continue;
+            JsonObject n = nets.add<JsonObject>();
+            n["ssid"] = ssid;
+            n["rssi"] = WiFi.RSSI(i);
+            n["secure"] = WiFi.encryptionType(i) != WIFI_AUTH_OPEN;
+        }
+        WiFi.scanDelete();
+        if (fromBle) {
+            if (bleStatusCharacteristic) {
+                char payload[768];
+                const size_t len = serializeJson(doc, payload, sizeof(payload));
+                bleStatusCharacteristic->setValue(reinterpret_cast<uint8_t *>(payload), len);
+                bleStatusCharacteristic->notify();
+            }
+        } else if (mqttClient.connected()) {
+            char payload[768];
+            const size_t len = serializeJson(doc, payload, sizeof(payload));
+            mqttClient.publish(feederTopic("event/wifi").c_str(),
+                               reinterpret_cast<const uint8_t *>(payload),
+                               static_cast<unsigned int>(len), false);
+        }
+        return;
+    }
+
+    if (strcmp(action, "set_wifi") == 0) {
+        const char *newSsid = command["ssid"] | "";
+        const char *newPass = command["password"] | "";
+        if (strlen(newSsid) == 0 || strlen(newSsid) > 64) {
+            if (fromBle) publishBleStatus("wifi_failed", "Invalid Wi-Fi SSID.");
+            else publishControlEvent(commandId, "set_wifi", "failed", "invalid_ssid");
+            return;
+        }
+        wifiSsid = String(newSsid);
+        wifiPassword = String(newPass);
+        saveSettingsToPreferences();
+
+        if (fromBle) {
+            JsonDocument doc;
+            doc["online"] = true;
+            doc["feeding"] = isFeeding;
+            doc["sleeping"] = isSleeping;
+            doc["feeder"] = feederId;
+            doc["event"] = "wifi_saved";
+            doc["ssid"] = wifiSsid;
+            if (bleStatusCharacteristic) {
+                char payload[256];
+                const size_t len = serializeJson(doc, payload, sizeof(payload));
+                bleStatusCharacteristic->setValue(reinterpret_cast<uint8_t *>(payload), len);
+                bleStatusCharacteristic->notify();
+            }
+        } else {
+            publishControlEvent(commandId, "set_wifi", "completed");
+            mqttClient.loop();
+            delay(150);
+            mqttClient.disconnect();
+        }
+
+        WiFi.disconnect(false);
+        WiFi.begin(wifiSsid.c_str(), wifiPassword.c_str());
+        lastWifiRetryAt = millis();
+        Serial.printf("WIFI_UPDATED; connecting to %s\n", wifiSsid.c_str());
         return;
     }
 
@@ -719,6 +842,15 @@ void connectMqttIfNeeded() {
 }
 
 void updateStatusLeds() {
+    if (!ENABLE_STATUS_LEDS) {
+        digitalWrite(RED_LED_PIN, LOW);
+        digitalWrite(GREEN_LED_PIN, LOW);
+#ifdef LED_BUILTIN
+        digitalWrite(LED_BUILTIN, LOW);
+#endif
+        return;
+    }
+
     const unsigned long now = millis();
 
     if (now < identifyUntil) {
@@ -859,7 +991,7 @@ void processCommand(String command) {
         Serial.printf("STATUS: %s | SLEEPING: %s | FEEDER_ID: %s\n",
                       isFeeding ? "FEEDING" : "IDLE (gate closed)",
                       isSleeping ? "YES" : "NO",
-                      FEEDER_ID);
+                      feederId.c_str());
     } else if (upper == "HELP") {
         Serial.println("Commands: FEED [duration_ms], SLEEP, WAKE, IDENTIFY, RESETPASS, STATUS, HELP");
         Serial.println("Hold physical button 10s to factory-reset feeder passcode to 123456.");
@@ -868,24 +1000,133 @@ void processCommand(String command) {
     }
 }
 
+void ensureOtaStarted() {
+    if (otaStarted) return;
+    ArduinoOTA.setHostname(feederId.c_str());
+    ArduinoOTA
+        .onStart([]() {
+            if (isFeeding) closeGate();
+            Serial.println("OTA update started");
+        })
+        .onEnd([]() { Serial.println("OTA update complete; rebooting"); })
+        .onError([](ota_error_t error) {
+            Serial.printf("OTA error [%u]\n", error);
+        });
+    ArduinoOTA.begin();
+    otaStarted = true;
+}
+
+void stopWifiSetupPortal() {
+    if (!wifiPortalActive) return;
+    wifiPortalServer.stop();
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_STA);
+    applyWifiPowerPolicy();
+    wifiPortalActive = false;
+    Serial.println("Wi-Fi connected; setup hotspot closed.");
+}
+
+void startWifiSetupPortal() {
+    if (wifiPortalActive) return;
+    const String shortTag = feederId.length() > 6 ? feederId.substring(feederId.length() - 6) : feederId;
+    const String apName = String("FeedSense-") + shortTag;
+
+    WiFi.mode(WIFI_AP_STA);
+    WiFi.softAP(apName.c_str());
+
+    wifiPortalServer.on("/", HTTP_GET, []() {
+        const int found = WiFi.scanNetworks(false, false, false, 120);
+        String options;
+        for (int i = 0; i < found && i < 12; ++i) {
+            String s = WiFi.SSID(i);
+            if (s.isEmpty()) continue;
+            String escaped = s;
+            escaped.replace("&", "&amp;");
+            escaped.replace("<", "&lt;");
+            escaped.replace("\"", "&quot;");
+            options += "<option value=\"" + escaped + "\">" + escaped + " (" + String(WiFi.RSSI(i)) + " dBm)</option>";
+        }
+        WiFi.scanDelete();
+
+        String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                      "<title>FeedSense Wi-Fi Setup</title>"
+                      "<style>body{font-family:sans-serif;max-width:420px;margin:24px auto;padding:0 16px;color:#142D4A}"
+                      "input,select,button{width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #cbd5e1;box-sizing:border-box}"
+                      "button{background:#2585C7;color:#fff;border:0;font-weight:700}code{background:#e2e8f0;padding:2px 6px;border-radius:4px}</style></head>"
+                      "<body><h2>FeedSense Feeder Setup</h2>"
+                      "<p><strong>Feeder ID:</strong> <code>" + feederId + "</code><br>"
+                      "<strong>MAC:</strong> <code>" + WiFi.macAddress() + "</code><br>"
+                      "<strong>Passcode:</strong> <code>" + feederPasscode + "</code></p>"
+                      "<form method='POST' action='/save'>"
+                      "<label>Select Wi-Fi Network</label>"
+                      "<select onchange=\"if(this.value)document.getElementById('ssid').value=this.value\">"
+                      "<option value=''>Choose scanned Wi-Fi...</option>" + options + "</select>"
+                      "<label>Wi-Fi Name (SSID)</label>"
+                      "<input id='ssid' name='ssid' required value='" + wifiSsid + "'>"
+                      "<label>Wi-Fi Password</label>"
+                      "<input name='password' type='password' placeholder='Leave blank if open'>"
+                      "<button type='submit'>Save &amp; Connect Wi-Fi</button></form></body></html>";
+        wifiPortalServer.send(200, "text/html", html);
+    });
+
+    wifiPortalServer.on("/save", HTTP_POST, []() {
+        String newSsid = wifiPortalServer.arg("ssid");
+        String newPass = wifiPortalServer.arg("password");
+        newSsid.trim();
+        if (newSsid.isEmpty() || newSsid.length() > 64) {
+            wifiPortalServer.send(400, "text/plain", "Invalid Wi-Fi SSID.");
+            return;
+        }
+        wifiSsid = newSsid;
+        wifiPassword = newPass;
+        saveSettingsToPreferences();
+        wifiPortalServer.send(200, "text/html",
+                              "<html><body style='font-family:sans-serif;padding:24px'><h3>Wi-Fi Saved!</h3>"
+                              "<p>Connecting feeder <code>" + feederId + "</code> to <strong>" + wifiSsid + "</strong>.</p>"
+                              "<p>You can now return to the FeedSense app and pair Feeder ID <code>" + feederId + "</code>.</p></body></html>");
+        WiFi.begin(wifiSsid.c_str(), wifiPassword.c_str());
+        lastWifiRetryAt = millis();
+    });
+
+    wifiPortalServer.begin();
+    wifiPortalActive = true;
+    Serial.printf("Setup hotspot active: %s (open http://%s to pick Wi-Fi and view Feeder ID)\n",
+                  apName.c_str(), WiFi.softAPIP().toString().c_str());
+}
+
 void setup() {
     Serial.begin(115200);
+    delay(100);
 
     pinMode(GREEN_LED_PIN, OUTPUT);
     pinMode(RED_LED_PIN, OUTPUT);
     pinMode(FEED_BUTTON_PIN, INPUT_PULLUP);
     digitalWrite(GREEN_LED_PIN, LOW);
     digitalWrite(RED_LED_PIN, LOW);
+#ifdef LED_BUILTIN
+    if (LED_BUILTIN != GREEN_LED_PIN && LED_BUILTIN != RED_LED_PIN) {
+        pinMode(LED_BUILTIN, OUTPUT);
+        digitalWrite(LED_BUILTIN, LOW);
+    }
+#endif
 
     loadSettingsFromPreferences();
     moveServo(CLOSED_ANGLE, true);
-    delay(500);
+    delay(400);
     updateServoIdlePower();
-    beginBluetooth();
 
     WiFi.mode(WIFI_STA);
+    String mac = WiFi.macAddress();
+    mac.replace(":", "");
+    mac.toLowerCase();
+    feederId = String("feedsense-") + mac;
+
+    beginBluetooth();
+
     applyWifiPowerPolicy();
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    if (!wifiSsid.isEmpty()) {
+        WiFi.begin(wifiSsid.c_str(), wifiPassword.c_str());
+    }
     mqttTlsClient.setCACert(MQTT_ROOT_CA);
     mqttClient.setClient(mqttTlsClient);
     mqttClient.setServer(MQTT_HOST, MQTT_PORT);
@@ -895,7 +1136,7 @@ void setup() {
     mqttClient.setBufferSize(768);
     Serial.print("Connecting to Wi-Fi");
     const unsigned long wifiStartedAt = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - wifiStartedAt < 20000) {
+    while (!wifiSsid.isEmpty() && WiFi.status() != WL_CONNECTED && millis() - wifiStartedAt < 15000) {
         updateStatusLeds();
         updateServoIdlePower();
         delay(250);
@@ -905,25 +1146,17 @@ void setup() {
     if (WiFi.status() == WL_CONNECTED) {
         applyWifiPowerPolicy();
         synchronizeClock();
-        ArduinoOTA.setHostname("feedsense-feeder");
-        ArduinoOTA
-            .onStart([]() {
-                if (isFeeding) closeGate();
-                Serial.println("OTA update started");
-            })
-            .onEnd([]() { Serial.println("OTA update complete; rebooting"); })
-            .onError([](ota_error_t error) {
-                Serial.printf("OTA error [%u]\n", error);
-            });
-        ArduinoOTA.begin();
+        ensureOtaStarted();
         connectMqttIfNeeded();
-        Serial.printf("\nOTA ready; IP address: %s; hostname: feedsense-feeder\n",
-                      WiFi.localIP().toString().c_str());
+        Serial.printf("\nOTA ready; IP address: %s; hostname: %s\n",
+                      WiFi.localIP().toString().c_str(), feederId.c_str());
     } else {
-        Serial.println("\nWi-Fi not connected; serial & BLE commands still work, OTA unavailable.");
+        Serial.println("\nWi-Fi not connected; starting Setup Hotspot + keeping BLE ready.");
+        startWifiSetupPortal();
     }
 
-    Serial.printf("SMART FISH FEEDER READY (%s)\n", FEEDER_ID);
+    Serial.printf("SMART FISH FEEDER READY (%s) | MAC: %s | Default Passcode: %s\n",
+                  feederId.c_str(), WiFi.macAddress().c_str(), DEFAULT_FEEDER_PASSCODE);
     Serial.println("Serial: 115200 baud, line ending Newline. Enter HELP for commands.");
 }
 
@@ -935,7 +1168,18 @@ void loop() {
     checkNightSleepSchedule();
     checkLocalSchedules();
 
+    if (wifiPortalActive) {
+        wifiPortalServer.handleClient();
+    }
+
     if (WiFi.status() == WL_CONNECTED) {
+        if (wifiPortalActive) {
+            stopWifiSetupPortal();
+        }
+        if (!mqttClockReady) {
+            synchronizeClock();
+        }
+        ensureOtaStarted();
         ArduinoOTA.handle();
         connectMqttIfNeeded();
         if (mqttClient.connected()) {
@@ -947,9 +1191,9 @@ void loop() {
                 publishDeviceStatus();
             }
         }
-    } else if (millis() - lastWifiRetryAt >= WIFI_RETRY_INTERVAL_MS) {
+    } else if (!wifiSsid.isEmpty() && millis() - lastWifiRetryAt >= WIFI_RETRY_INTERVAL_MS) {
         lastWifiRetryAt = millis();
-        WiFi.reconnect();
+        WiFi.begin(wifiSsid.c_str(), wifiPassword.c_str());
     }
 
     while (Serial.available()) {

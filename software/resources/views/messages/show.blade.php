@@ -158,7 +158,7 @@
                             rows="3"
                             maxlength="5000"
                             required
-                            placeholder="Ask about fish species, feeding, pond management, water quality, or share your experience..."
+                            placeholder="Ask about fish species, feeding schedules, pond management, or share your experience..."
                             class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-[#142D4A] placeholder:text-slate-400 focus:border-[#2585C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
                         >{{ old('body') }}</textarea>
 

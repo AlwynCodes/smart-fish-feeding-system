@@ -3,14 +3,12 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Farmer\DashboardController as FarmerDashboardController;
-use App\Http\Controllers\AlertController;
+use App\Http\Controllers\MobileAuthController;
+use App\Http\Controllers\MobileFeedController;
+use App\Http\Controllers\MobileFeederController;
+use App\Http\Controllers\MobileScheduleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PondController;
-use App\Http\Controllers\SensorController;
-use App\Http\Controllers\PondThresholdController;
-use App\Http\Controllers\FeedingController;
-use App\Http\Controllers\FeedingReportController;
-use App\Http\Controllers\SensorReportController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\SystemSettingController;
 use App\Http\Controllers\Admin\UserController;
@@ -38,38 +36,11 @@ Route::get('/pricing', [PublicPageController::class, 'pricing'])
     ->name('pages.pricing');
 
 
-// Farmer Application
-Route::get('/apply', [FarmerApplicationController::class, 'create'])
-    ->name('applications.create');
-
-Route::post('/apply', [FarmerApplicationController::class, 'store'])
-    ->name('applications.store');
-
-Route::get('/application/submitted', function () {
-    return view('applications.submitted');
-})->name('applications.submitted');
-
-Route::get('/application/{application}/verify/{token}', [
-    FarmerApplicationController::class,
-    'verifyEmail',
-])->middleware('signed')->name('applications.verify');
-
-Route::get('/application/{application}/status', [
-    FarmerApplicationController::class,
-    'status',
-])->middleware('signed')->name('applications.status');
-
-// Approved applicants: create an account before payment.
-Route::get('/application/{application}/create-account', [
-    FarmerApplicationController::class,
-    'createAccount',
-])->middleware('signed')->name('applications.account.create');
-
-Route::post('/application/{application}/create-account', [
-    FarmerApplicationController::class,
-    'storeAccount',
-])->middleware(['signed', 'throttle:5,1'])->name('applications.account.store');
-
+// Public Mobile App Entry & Auth (stays inside /app)
+Route::view('/app', 'mobile.dashboard')->name('mobile.dashboard');
+Route::post('/app/login', [MobileAuthController::class, 'login'])->middleware('guest')->name('mobile.login');
+Route::post('/app/register', [MobileAuthController::class, 'register'])->middleware('guest')->name('mobile.register');
+Route::post('/app/logout', [MobileAuthController::class, 'logout'])->middleware('auth')->name('mobile.logout');
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -84,9 +55,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('admin.dashboard');
     });
 
-    Route::middleware('role:farmer')->group(function () {
+    Route::middleware('role:user')->group(function () {
 
-        // Farmer Dashboard
+        // User Dashboard
         Route::get('/farmer/dashboard', [FarmerDashboardController::class, 'index'])
             ->name('farmer.dashboard');
 
@@ -117,70 +88,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
         ->name('notifications.read');
 
-    // Sensor Monitoring
-    Route::get('/sensors', [SensorController::class, 'index'])
-        ->name('sensors.index');
+    // Mobile Feeder API Routes (unified with Website)
+    Route::get('/mobile/feeders', [MobileFeederController::class, 'index'])->name('mobile.feeders.index');
+    Route::get('/mobile/feeders/discover', [MobileFeederController::class, 'discover'])->name('mobile.feeders.discover');
+    Route::post('/mobile/feeders/pair', [MobileFeederController::class, 'pair'])->name('mobile.feeders.pair');
+    Route::post('/mobile/feeders/select', [MobileFeederController::class, 'select'])->name('mobile.feeders.select');
+    Route::patch('/mobile/feeders/{feeder}', [MobileFeederController::class, 'updateSettings'])->name('mobile.feeders.update');
+    Route::delete('/mobile/feeders/{feeder}/unpair', [MobileFeederController::class, 'unpair'])->name('mobile.feeders.unpair');
+    Route::post('/mobile/feeders/{feeder}/passcode', [MobileFeederController::class, 'updatePasscode'])->name('mobile.feeders.passcode');
+    Route::post('/mobile/feeders/{feeder}/wifi/scan', [MobileFeederController::class, 'scanWifi'])->name('mobile.feeders.wifi.scan');
+    Route::get('/mobile/feeders/{feeder}/wifi/networks', [MobileFeederController::class, 'wifiNetworks'])->name('mobile.feeders.wifi.networks');
+    Route::post('/mobile/feeders/{feeder}/wifi', [MobileFeederController::class, 'updateWifi'])->name('mobile.feeders.wifi.update');
+    Route::post('/mobile/feeders/{feeder}/calibrate-test', [MobileFeederController::class, 'calibrateTest'])->name('mobile.feeders.calibrate.test');
+    Route::post('/mobile/feeders/{feeder}/calibrate', [MobileFeederController::class, 'calibrateSave'])->name('mobile.feeders.calibrate.save');
+    Route::post('/mobile/feeders/{feeder}/sleep', [MobileFeederController::class, 'updateSleep'])->name('mobile.feeders.sleep');
+    Route::post('/mobile/feeders/{feeder}/identify', [MobileFeederController::class, 'identify'])->name('mobile.feeders.identify');
+    Route::patch('/mobile/account', [MobileFeederController::class, 'updateAccount'])->name('mobile.account.update');
 
-    Route::get('/sensors/live-data', [SensorController::class, 'liveData'])
-        ->name('sensors.live-data');
-
-    // Threshold Management
-    Route::get('/thresholds', [PondThresholdController::class, 'index'])
-        ->name('thresholds.index');
-
-    Route::get('/ponds/{pond}/thresholds/{sensorType}', [PondThresholdController::class, 'edit'])
-        ->name('thresholds.edit');
-
-    Route::put('/ponds/{pond}/thresholds', [PondThresholdController::class, 'update'])
-        ->name('thresholds.update');
-
-    // Alert Management
-    Route::delete('/alerts/resolved', [AlertController::class, 'clearResolved'])
-        ->name('alerts.clear-resolved');
-
-    Route::get('/alerts', [AlertController::class, 'index'])
-        ->name('alerts.index');
-
-    Route::get('/alerts/{alert}', [AlertController::class, 'show'])
-        ->name('alerts.show');
-
-    Route::post('/alerts/{alert}/acknowledge', [AlertController::class, 'acknowledge'])
-        ->name('alerts.acknowledge');
-
-    Route::post('/alerts/{alert}/resolve', [AlertController::class, 'resolve'])
-        ->name('alerts.resolve');
-
-    // Feeding Management
-    Route::get('/feeding', [FeedingController::class, 'index'])
-        ->name('feeding.index');
-
-    Route::get('/feeding/schedules/create', [FeedingController::class, 'createSchedule'])
-        ->name('feeding.schedules.create');
-
-    Route::post('/feeding/schedules', [FeedingController::class, 'storeSchedule'])
-        ->name('feeding.schedules.store');
-
-    Route::get('/feeding/schedules/{schedule}/edit', [FeedingController::class, 'editSchedule'])
-        ->name('feeding.schedules.edit');
-
-    Route::put('/feeding/schedules/{schedule}', [FeedingController::class, 'updateSchedule'])
-        ->name('feeding.schedules.update');
-
-    Route::delete('/feeding/schedules/{schedule}', [FeedingController::class, 'destroySchedule'])
-        ->name('feeding.schedules.destroy');
-
-    Route::get('/feeding/records/create', [FeedingController::class, 'createRecord'])
-        ->name('feeding.records.create');
-
-    Route::post('/feeding/records', [FeedingController::class, 'storeRecord'])
-        ->name('feeding.records.store');
-
-    Route::get('/feeding/reports', [FeedingReportController::class, 'index'])
-        ->name('feeding.reports.index');
-
-    // Sensor Reports & Analytics
-    Route::get('/sensors/reports', [SensorReportController::class, 'index'])
-        ->name('sensors.reports.index');
+    Route::post('/mobile/feed-events', [MobileFeedController::class, 'store'])->name('mobile.feed.store');
+    Route::get('/mobile/feed-events', [MobileFeedController::class, 'index'])->name('mobile.feed.index');
+    Route::get('/mobile/device-status', [MobileFeedController::class, 'status'])->name('mobile.device.status');
+    Route::get('/mobile/feed-notifications', [MobileFeedController::class, 'notifications'])->name('mobile.feed.notifications');
+    Route::post('/mobile/feed-notifications/read-all', [MobileFeedController::class, 'markNotificationsRead'])->name('mobile.feed.notifications.read-all');
+    Route::get('/mobile/schedules', [MobileScheduleController::class, 'index'])->name('mobile.schedules.index');
+    Route::post('/mobile/schedules', [MobileScheduleController::class, 'store'])->name('mobile.schedules.store');
+    Route::patch('/mobile/schedules/{schedule}', [MobileScheduleController::class, 'update'])->name('mobile.schedules.update');
+    Route::delete('/mobile/schedules/{schedule}', [MobileScheduleController::class, 'destroy'])->name('mobile.schedules.destroy');
 });
 
 
@@ -224,23 +157,6 @@ Route::middleware('auth')->group(function () {
 
 // Administrator Management
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
-
-    // Farmer Application Management
-    Route::get('/admin/applications', [AdminFarmerApplicationController::class, 'index'])
-        ->name('admin.applications.index');
-
-    Route::get('/admin/applications/{application}', [AdminFarmerApplicationController::class, 'show'])
-        ->name('admin.applications.show');
-
-    Route::post('/admin/applications/{application}/approve', [AdminFarmerApplicationController::class, 'approve'])
-        ->name('admin.applications.approve');
-
-    Route::post('/admin/applications/{application}/reject', [AdminFarmerApplicationController::class, 'reject'])
-        ->name('admin.applications.reject');
-
-    // Audit Logs
-    Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])
-        ->name('admin.audit-logs.index');
 
     // System Settings
     Route::get('/admin/settings', [SystemSettingController::class, 'index'])

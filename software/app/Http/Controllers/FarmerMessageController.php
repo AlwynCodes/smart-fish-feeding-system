@@ -287,11 +287,11 @@ class FarmerMessageController extends Controller
                     ->orWhere('second_farmer_id', $user->id);
             })
             ->whereHas('firstFarmer', function ($query) {
-                $query->where('role', 'farmer')
+                $query->where('role', 'user')
                     ->where('is_active', true);
             })
             ->whereHas('secondFarmer', function ($query) {
-                $query->where('role', 'farmer')
+                $query->where('role', 'user')
                     ->where('is_active', true);
             })
             ->with([

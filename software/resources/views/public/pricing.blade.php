@@ -488,9 +488,9 @@
 
             <div class="pr-actions">
 
-                <a href="{{ route('applications.create') }}"
+                <a href="{{ asset('FeedSense.apk') }}"
                    class="pr-button">
-                    Apply for FeedSense
+                    Download Android APK
                 </a>
 
                 <a href="{{ route('pages.hardware-package') }}"
@@ -605,17 +605,17 @@
 
                         <div class="pr-feature">
                             <span class="pr-check">✓</span>
-                            <span>Water quality monitoring</span>
+                            <span>Active pond monitoring</span>
                         </div>
 
                         <div class="pr-feature">
                             <span class="pr-check">✓</span>
-                            <span>Dissolved oxygen monitoring</span>
+                            <span>Mobile app feeding &amp; schedules (Cloud &amp; Bluetooth)</span>
                         </div>
 
                         <div class="pr-feature">
                             <span class="pr-check">✓</span>
-                            <span>Water temperature monitoring</span>
+                            <span>Wi-Fi setup &amp; MAC-based pond pairing</span>
                         </div>
 
                         <div class="pr-feature">
@@ -649,7 +649,7 @@
                     <!-- PACKAGE CTA -->
                     <div class="pr-package-cta">
 
-                        <a href="{{ route('applications.create') }}"
+                        <a href="{{ asset('FeedSense.apk') }}"
                            class="pr-button">
                             Apply for This Package
                         </a>
@@ -828,12 +828,12 @@
                 <details class="pr-faq">
 
                     <summary>
-                        What water conditions can FeedSense monitor?
+                        What does FeedSense monitor on the website?
                     </summary>
 
                     <p>
-                        The current system covers dissolved oxygen
-                        and water temperature monitoring.
+                        The website monitors active paired ponds, live ESP32 feeder
+                        online and Eco Sleep status, and recent mobile feeding activity.
                     </p>
 
                 </details>
@@ -885,9 +885,9 @@
 
             <div class="pr-actions">
 
-                <a href="{{ route('applications.create') }}"
+                <a href="{{ asset('FeedSense.apk') }}"
                    class="pr-button pr-button-outline">
-                    Apply for FeedSense
+                    Download Android APK
                 </a>
 
                 <a href="{{ route('pages.hardware-package') }}"

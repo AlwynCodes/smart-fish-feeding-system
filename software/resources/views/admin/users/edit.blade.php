@@ -96,8 +96,8 @@
 
                     <select name="role" required
                             style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 7px;">
-                        <option value="farmer" @selected(old('role', $user->role) === 'farmer')>
-                            Farmer
+                        <option value="user" @selected(old('role', $user->role) === 'user')>
+                            User
                         </option>
                         <option value="admin" @selected(old('role', $user->role) === 'admin')>
                             Administrator

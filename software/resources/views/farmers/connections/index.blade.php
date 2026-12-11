@@ -403,8 +403,8 @@
                         <p class="mt-1 text-xs leading-5 text-slate-600">
                             Only active farmers with public profiles are displayed in these lists.
                             Private profiles and inactive accounts are excluded.
-                            Following another farmer does not grant access to their private ponds,
-                            sensor readings, alerts, or monitoring records.
+                            Following another user does not grant access to their private ponds,
+                            feeder settings, or feeding records.
                         </p>
                     </div>
 

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Pond;
-use App\Models\Sensor;
-use App\Models\Alert;
-use App\Models\SensorReading;
 use App\Models\AuditLog;
+use App\Models\Feeder;
+use App\Models\FeederStatus;
+use App\Models\MobileFeedEvent;
+use App\Models\Pond;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -16,7 +16,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $totalUsers = User::count();
-        $totalFarmers = User::where('role', 'farmer')->count();
+        $totalFarmers = User::where('role', 'user')->count();
         $totalAdmins = User::where('role', 'admin')->count();
         $activeUsers = User::where('is_active', true)->count();
 
@@ -25,39 +25,39 @@ class DashboardController extends Controller
         $inactivePonds = Pond::where('status', 'inactive')->count();
         $maintenancePonds = Pond::where('status', 'maintenance')->count();
 
-        $totalSensors = Sensor::count();
+        $feeders = Feeder::with('users')->latest()->get();
+        $statuses = FeederStatus::all()->keyBy('device_id');
 
-        $activeSensors = Sensor::where('status', 'active')->count();
+        $activeFeederPonds = $feeders->map(function (Feeder $feeder) use ($statuses) {
+            $status = $statuses->get($feeder->device_id);
+            $online = $status
+                && $status->online
+                && $status->last_seen_at?->greaterThan(now()->subSeconds(60));
+            $lastFeed = MobileFeedEvent::where('device_id', $feeder->device_id)
+                ->latest()
+                ->first();
+            $owner = $feeder->users->first();
 
-        $onlineSensors = Sensor::where('status', 'active')
-            ->where('last_reading_at', '>=', now()->subMinutes(2))
-            ->count();
+            return (object) [
+                'id' => $feeder->id,
+                'device_id' => $feeder->device_id,
+                'pond_name' => $owner?->pivot?->nickname ?: $feeder->name,
+                'owner_name' => $owner?->name ?? 'Unassigned',
+                'mac' => $status?->payload['mac'] ?? null,
+                'wifi_ssid' => $status?->payload['wifi_ssid'] ?? null,
+                'ip' => $status?->payload['ip'] ?? null,
+                'online' => (bool) $online,
+                'sleeping' => (bool) ($status?->payload['sleeping'] ?? $feeder->is_sleeping),
+                'feeding' => (bool) ($status?->payload['feeding'] ?? false),
+                'last_seen_at' => $status?->last_seen_at,
+                'last_feed' => $lastFeed,
+            ];
+        });
 
-        $offlineSensors = $activeSensors - $onlineSensors;
-
-        $activeAlerts = Alert::whereIn('status', [
-            'active',
-            'acknowledged',
-        ])->count();
-
-        $warningAlerts = Alert::whereIn('status', [
-            'active',
-            'acknowledged',
-        ])->where('severity', 'warning')->count();
-
-        $criticalAlerts = Alert::whereIn('status', [
-            'active',
-            'acknowledged',
-        ])->where('severity', 'critical')->count();
-
-        $recentAlerts = Alert::with(['pond', 'sensor'])
+        $onlineFeedersCount = $activeFeederPonds->where('online', true)->count();
+        $recentFeedEvents = MobileFeedEvent::with('user')
             ->latest()
-            ->take(5)
-            ->get();
-
-        $recentReadings = SensorReading::with(['pond', 'sensor'])
-            ->latest('measured_at')
-            ->take(10)
+            ->take(8)
             ->get();
 
         $recentActivities = AuditLog::with('user')
@@ -65,10 +65,7 @@ class DashboardController extends Controller
             ->take(8)
             ->get();
 
-        $ponds = Pond::with([
-            'farmer',
-            'sensors.latestReading',
-        ])
+        $ponds = Pond::with('farmer')
             ->latest()
             ->take(8)
             ->get();
@@ -82,15 +79,9 @@ class DashboardController extends Controller
             'activePonds',
             'inactivePonds',
             'maintenancePonds',
-            'totalSensors',
-            'activeSensors',
-            'onlineSensors',
-            'offlineSensors',
-            'activeAlerts',
-            'warningAlerts',
-            'criticalAlerts',
-            'recentAlerts',
-            'recentReadings',
+            'activeFeederPonds',
+            'onlineFeedersCount',
+            'recentFeedEvents',
             'recentActivities',
             'ponds'
         ));

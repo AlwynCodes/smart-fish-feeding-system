@@ -85,8 +85,8 @@
 
                     <select name="role" required
                             style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 7px;">
-                        <option value="farmer" @selected(old('role', 'farmer') === 'farmer')>
-                            Farmer
+                        <option value="user" @selected(old('role', 'user') === 'user')>
+                            User
                         </option>
                         <option value="admin" @selected(old('role') === 'admin')>
                             Administrator
@@ -112,6 +112,33 @@
                     @error('is_active')
                         <p style="color: #dc2626; font-size: 13px; margin-top: 5px;">{{ $message }}</p>
                     @enderror
+                </div>
+
+                <div style="margin-bottom: 20px; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                    <div style="font-weight: 600; margin-bottom: 4px; color: #0f172a;">
+                        Mobile App &amp; Feeder Connection (Optional)
+                    </div>
+                    <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">
+                        This account works on both the website and the FeedSense Mobile App (APK). Optionally pre-assign a registered ESP32 feeder below, or let the user pair it in the app.
+                    </p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Assign Feeder (MAC / Device ID)</label>
+                            <select name="feeder_id" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 7px;">
+                                <option value="">None (User will pair in App)</option>
+                                @foreach ($feeders ?? [] as $feeder)
+                                    <option value="{{ $feeder->id }}" @selected(old('feeder_id') == $feeder->id)>
+                                        {{ $feeder->name }} ({{ $feeder->device_id }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Pond Name (Optional)</label>
+                            <input type="text" name="pond_name" value="{{ old('pond_name') }}" placeholder="e.g., Tilapia Pond 1"
+                                   style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 7px;">
+                        </div>
+                    </div>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #e5e7eb; padding-top: 20px;">

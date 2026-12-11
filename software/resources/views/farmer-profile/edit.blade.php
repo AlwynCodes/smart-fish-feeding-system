@@ -217,7 +217,7 @@
                                 </div>
 
                                 <p class="mt-4 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500">
-                                    Your ponds, sensor readings, alerts, thresholds, and private farm records will not automatically become public.
+                                    Your ponds, feeder device IDs, and private farm records will not automatically become public.
                                 </p>
                             </div>
                         </section>
@@ -627,8 +627,8 @@
 
                                                     <p class="mt-1 text-xs leading-5 text-slate-600">
                                                         Only the pond you select will be showcased.
-                                                        Your exact pond location, sensor readings, alerts,
-                                                        thresholds, and private monitoring records will not be displayed.
+                                                        Your exact pond location, feeder settings,
+                                                        and private feeding records will not be displayed.
                                                     </p>
                                                 </div>
 
@@ -844,12 +844,12 @@
 
                                     <li class="flex gap-3">
                                         <span class="font-bold text-emerald-600">✓</span>
-                                        <span>Your private pond and sensor records</span>
+                                        <span>Your private pond and feeder records</span>
                                     </li>
 
                                     <li class="flex gap-3">
                                         <span class="font-bold text-emerald-600">✓</span>
-                                        <span>Your alerts and monitoring thresholds</span>
+                                        <span>Your feeder passcodes and schedules</span>
                                     </li>
                                 </ul>
                             </div>

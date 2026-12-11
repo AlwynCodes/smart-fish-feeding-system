@@ -799,78 +799,32 @@
                     </article>
 
 
-                    <!-- TOTAL SENSORS -->
+                    <!-- CONNECTED FEEDERS -->
                     <article class="farmer-stat-card">
-
                         <div class="farmer-stat-icon">
-
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="1.8"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
-
-                                <path d="M2 12h4l3-8 5 16 3-8h5"/>
-
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/>
                             </svg>
-
                         </div>
-
                         <div class="farmer-stat-content">
-
-                            <p class="farmer-stat-label">
-                                Total Sensors
-                            </p>
-
-                            <p class="farmer-stat-value">
-                                {{ $totalSensors }}
-                            </p>
-
-                            <p class="farmer-stat-note">
-                                Registered pond sensors
-                            </p>
-
+                            <p class="farmer-stat-label">Connected Feeders</p>
+                            <p class="farmer-stat-value">{{ $activeFeederPonds->count() }}</p>
+                            <p class="farmer-stat-note">Paired ESP32 devices</p>
                         </div>
-
                     </article>
 
-
-                    <!-- ACTIVE ALERTS -->
+                    <!-- ONLINE PONDS -->
                     <article class="farmer-stat-card">
-
-                        <div class="farmer-stat-icon orange">
-
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="1.8"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
-
-                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                                <path d="M10 21h4"/>
-
+                        <div class="farmer-stat-icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12h4l3-8 5 16 3-8h5"/>
                             </svg>
-
                         </div>
-
                         <div class="farmer-stat-content">
-
-                            <p class="farmer-stat-label">
-                                Active Alerts
-                            </p>
-
-                            <p class="farmer-stat-value">
-                                {{ $activeAlerts }}
-                            </p>
-
-                            <p class="farmer-stat-note">
-                                Alerts requiring attention
-                            </p>
-
+                            <p class="farmer-stat-label">Online Feeders</p>
+                            <p class="farmer-stat-value">{{ $activeFeederPonds->where('online', true)->count() }}</p>
+                            <p class="farmer-stat-note">Active ponds reachable now</p>
                         </div>
-
                     </article>
 
 
@@ -894,7 +848,7 @@
                         </h2>
 
                         <p class="farmer-section-caption">
-                            Check the current status of your ponds, sensors, and alerts.
+                            Check the current status of your ponds and connected ESP32 feeders.
                         </p>
 
                     </div>
@@ -909,190 +863,35 @@
                     <article class="farmer-overview-card">
 
                         <div class="farmer-overview-heading">
-
                             <div class="farmer-overview-heading-icon">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round">
-
-                                    <path d="M3 8c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
-                                    <path d="M3 13c2.2-2 4.3-2 6.5 0s4.3 2 6.5 0 3.8-2 5 0"/>
-
-                                </svg>
-
-                            </div>
-
-                            <div>
-
-                                <h3>Pond Status</h3>
-
-                                <p>Current status of your registered ponds</p>
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="farmer-overview-rows">
-
-
-                            <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot green"></span>
-                                    Active Ponds
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $activePonds }}
-                                </span>
-
-                            </div>
-
-
-                            <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot"></span>
-                                    Inactive Ponds
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $inactivePonds }}
-                                </span>
-
-                            </div>
-
-
-                            <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot orange"></span>
-                                    Under Maintenance
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $maintenancePonds }}
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- SENSOR AND ALERT STATUS -->
-                    <article class="farmer-overview-card">
-
-                        <div class="farmer-overview-heading">
-
-                            <div class="farmer-overview-heading-icon">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round">
-
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M2 12h4l3-8 5 16 3-8h5"/>
-
                                 </svg>
-
                             </div>
-
                             <div>
-
-                                <h3>Sensor and Alert Status</h3>
-
-                                <p>Current system monitoring information</p>
-
+                                <h3>Feeder &amp; Mobile App Status</h3>
+                                <p>Live ESP32 pond connectivity</p>
                             </div>
-
                         </div>
-
 
                         <div class="farmer-overview-rows">
-
-
                             <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot green"></span>
-                                    Online Sensors
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $onlineSensors }}
-                                </span>
-
+                                <span class="farmer-overview-label"><span class="farmer-overview-dot green"></span>Online Feeders</span>
+                                <span class="farmer-overview-number">{{ $activeFeederPonds->where('online', true)->count() }}</span>
                             </div>
-
-
                             <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot red"></span>
-                                    Offline Sensors
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $offlineSensors }}
-                                </span>
-
+                                <span class="farmer-overview-label"><span class="farmer-overview-dot red"></span>Offline Feeders</span>
+                                <span class="farmer-overview-number">{{ $activeFeederPonds->where('online', false)->count() }}</span>
                             </div>
-
-
                             <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot purple"></span>
-                                    Acknowledged Alerts
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $acknowledgedAlerts }}
-                                </span>
-
+                                <span class="farmer-overview-label"><span class="farmer-overview-dot orange"></span>Eco Sleep Mode</span>
+                                <span class="farmer-overview-number">{{ $activeFeederPonds->where('sleeping', true)->count() }}</span>
                             </div>
-
-
                             <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot orange"></span>
-                                    Warning Alerts
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $warningAlerts }}
-                                </span>
-
+                                <span class="farmer-overview-label"><span class="farmer-overview-dot"></span>Mobile Control</span>
+                                <a href="{{ route('mobile.dashboard') }}" class="farmer-panel-link">Open Mobile App ?</a>
                             </div>
-
-
-                            <div class="farmer-overview-row">
-
-                                <span class="farmer-overview-label">
-                                    <span class="farmer-overview-dot red"></span>
-                                    Critical Alerts
-                                </span>
-
-                                <span class="farmer-overview-number">
-                                    {{ $criticalAlerts }}
-                                </span>
-
-                            </div>
-
-
                         </div>
-
                     </article>
 
 
@@ -1119,7 +918,7 @@
                             </h2>
 
                             <p class="farmer-panel-description">
-                                Latest water quality measurements from your registered ponds.
+                                Overview of your registered fishponds.
                             </p>
 
                         </div>
@@ -1144,8 +943,7 @@
                                 <tr>
                                     <th>POND NAME</th>
                                     <th>FISH SPECIES</th>
-                                    <th>DISSOLVED OXYGEN</th>
-                                    <th>TEMPERATURE</th>
+                                    <th>LOCATION</th>
                                     <th>STATUS</th>
                                 </tr>
 
@@ -1156,15 +954,6 @@
 
                                 @forelse ($ponds as $pond)
 
-                                    @php
-                                        $doSensor = $pond->sensors->firstWhere('sensor_type', 'dissolved_oxygen');
-                                        $tempSensor = $pond->sensors->firstWhere('sensor_type', 'water_temperature');
-
-                                        $doReading = $doSensor?->latestReading;
-                                        $tempReading = $tempSensor?->latestReading;
-                                    @endphp
-
-
                                     <tr>
 
                                         <td class="farmer-table-primary">
@@ -1173,49 +962,12 @@
 
 
                                         <td>
-                                            {{ $pond->fish_species }}
+                                            {{ $pond->fish_species ?? '—' }}
                                         </td>
 
 
                                         <td>
-
-                                            @if ($doReading)
-
-                                                <span class="farmer-table-primary">
-                                                    {{ number_format((float) $doReading->value, 2) }}
-                                                </span>
-
-                                                {{ $doReading->unit }}
-
-                                            @else
-
-                                                <span class="farmer-table-muted">
-                                                    No readings
-                                                </span>
-
-                                            @endif
-
-                                        </td>
-
-
-                                        <td>
-
-                                            @if ($tempReading)
-
-                                                <span class="farmer-table-primary">
-                                                    {{ number_format((float) $tempReading->value, 2) }}
-                                                </span>
-
-                                                {{ $tempReading->unit }}
-
-                                            @else
-
-                                                <span class="farmer-table-muted">
-                                                    No readings
-                                                </span>
-
-                                            @endif
-
+                                            {{ $pond->location ?? '—' }}
                                         </td>
 
 
@@ -1241,7 +993,7 @@
 
                                     <tr>
 
-                                        <td colspan="5" class="farmer-empty">
+                                        <td colspan="4" class="farmer-empty">
 
                                             You haven't registered any fishponds yet.
 
@@ -1267,213 +1019,101 @@
 
 
             <!-- ======================================
-                 RECENT ALERTS
+                 ACTIVE PONDS (MOBILE APP & ESP32)
             ======================================= -->
-
             <section class="farmer-section">
-
                 <div class="farmer-panel">
-
-
                     <div class="farmer-panel-header">
-
                         <div>
-
-                            <h2 class="farmer-panel-title">
-                                Recent Alerts
-                            </h2>
-
-                            <p class="farmer-panel-description">
-                                The latest alerts generated by your pond sensors.
-                            </p>
-
+                            <h2 class="farmer-panel-title">Active Connected Ponds</h2>
+                            <p class="farmer-panel-description">Ponds paired and named in your mobile app.</p>
                         </div>
-
-
-                        <a href="{{ route('alerts.index') }}"
-                           class="farmer-panel-link">
-
-                            View All Alerts →
-
-                        </a>
-
+                        <a href="{{ route('mobile.dashboard') }}" class="farmer-panel-link">Manage in Mobile App ?</a>
                     </div>
-
-
-                    <div class="farmer-alert-list">
-
-                        @forelse ($recentAlerts as $alert)
-
-                            @php
-                                $isCritical = $alert->severity === 'critical';
-                            @endphp
-
-
-                            <div class="farmer-alert-item">
-
-                                <span class="farmer-alert-indicator {{ $isCritical ? 'critical' : 'warning' }}">
-                                </span>
-
-
-                                <div class="farmer-alert-content">
-
-                                    <h3 class="farmer-alert-title">
-                                        {{ $alert->title }}
-                                    </h3>
-
-
-                                    <p class="farmer-alert-description">
-
-                                        {{ $alert->pond?->pond_name ?? 'Unknown pond' }}
-
-                                        ·
-
-                                        {{ ucfirst(str_replace('_', ' ', $alert->sensor_type)) }}
-
-                                    </p>
-
-
-                                    <div class="farmer-alert-meta">
-
-                                        <span class="farmer-status {{ $isCritical ? 'farmer-status-critical' : 'farmer-status-warning' }}">
-                                            {{ ucfirst($alert->severity) }}
-                                        </span>
-
-                                        <span class="farmer-alert-state">
-                                            {{ ucfirst($alert->status) }}
-                                        </span>
-
-                                    </div>
-
-
-                                    <p class="farmer-alert-time">
-                                        {{ $alert->created_at->diffForHumans() }}
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                        @empty
-
-                            <div class="farmer-empty">
-                                No alerts have been recorded for your ponds.
-                            </div>
-
-                        @endforelse
-
+                    <div class="farmer-table-scroll">
+                        <table class="farmer-table">
+                            <thead>
+                                <tr>
+                                    <th>POND NAME</th>
+                                    <th>DEVICE ID (MAC)</th>
+                                    <th>LAST FEED</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($activeFeederPonds as $feederPond)
+                                    <tr>
+                                        <td class="farmer-table-primary">{{ $feederPond->pond_name }}</td>
+                                        <td class="farmer-table-muted">{{ $feederPond->device_id }}</td>
+                                        <td>
+                                            @if ($feederPond->last_feed)
+                                                <span class="farmer-table-primary">{{ $feederPond->last_feed->portion_g }} g</span>
+                                                <span class="farmer-table-muted">({{ ucfirst($feederPond->last_feed->result) }})</span>
+                                            @else
+                                                <span class="farmer-table-muted">No feeds yet</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if ($feederPond->online)
+                                                <span class="farmer-status farmer-status-active">{{ $feederPond->sleeping ? 'Online (Eco Sleep)' : 'Online' }}</span>
+                                            @else
+                                                <span class="farmer-status farmer-status-inactive">Offline</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="farmer-empty">No ESP32 feeders paired yet. Open the Mobile App to pair your feeder.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-
                 </div>
-
             </section>
-
 
             <!-- ======================================
-                 LATEST SENSOR READINGS
+                 RECENT MOBILE FEED ACTIVITY
             ======================================= -->
-
             <section class="farmer-section">
-
                 <div class="farmer-panel">
-
-
                     <div class="farmer-panel-header">
-
                         <div>
-
-                            <h2 class="farmer-panel-title">
-                                Latest Sensor Readings
-                            </h2>
-
-                            <p class="farmer-panel-description">
-                                Your ten most recent sensor measurements.
-                            </p>
-
+                            <h2 class="farmer-panel-title">Recent Feed Activity</h2>
+                            <p class="farmer-panel-description">Manual and scheduled feeds from the mobile app.</p>
                         </div>
-
-
-                        <a href="{{ route('sensors.index') }}"
-                           class="farmer-panel-link">
-
-                            View Sensors →
-
-                        </a>
-
+                        <a href="{{ route('mobile.dashboard') }}" class="farmer-panel-link">Open Mobile App ?</a>
                     </div>
-
-
                     <div class="farmer-table-scroll">
-
                         <table class="farmer-table">
-
                             <thead>
-
                                 <tr>
-                                    <th>POND</th>
-                                    <th>SENSOR TYPE</th>
-                                    <th>READING</th>
-                                    <th>DATE & TIME</th>
+                                    <th>DEVICE ID</th>
+                                    <th>PORTION</th>
+                                    <th>SOURCE</th>
+                                    <th>RESULT</th>
+                                    <th>DATE</th>
                                 </tr>
-
                             </thead>
-
-
                             <tbody>
-
-                                @forelse ($latestReadings as $reading)
-
+                                @forelse ($recentFeedEvents as $event)
                                     <tr>
-
-                                        <td class="farmer-table-primary">
-                                            {{ $reading->pond?->pond_name ?? 'Unknown pond' }}
-                                        </td>
-
-
-                                        <td>
-                                            {{ ucfirst(str_replace('_', ' ', $reading->sensor?->sensor_type ?? 'Unknown')) }}
-                                        </td>
-
-
-                                        <td class="farmer-table-primary">
-                                            {{ number_format((float) $reading->value, 2) }}
-                                            {{ $reading->unit }}
-                                        </td>
-
-
-                                        <td class="farmer-table-muted">
-                                            {{ $reading->measured_at->format('M d, Y h:i A') }}
-                                        </td>
-
+                                        <td class="farmer-table-primary">{{ $event->device_id }}</td>
+                                        <td class="farmer-table-primary">{{ $event->portion_g }} g</td>
+                                        <td>{{ ucfirst($event->source) }}</td>
+                                        <td>{{ ucfirst($event->result) }}</td>
+                                        <td class="farmer-table-muted">{{ $event->created_at->format('M d, Y h:i A') }}</td>
                                     </tr>
-
-
                                 @empty
-
                                     <tr>
-
-                                        <td colspan="4" class="farmer-empty">
-                                            No sensor readings are available yet.
-                                        </td>
-
+                                        <td colspan="5" class="farmer-empty">No feed activity recorded yet.</td>
                                     </tr>
-
                                 @endforelse
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </div>
-
             </section>
-
-
         </div>
-
     </div>
-
 </x-app-layout>

@@ -143,7 +143,7 @@
                         <select id="user-role" name="role">
                             <option value="">All Roles</option>
                             <option value="admin" @selected(request('role') === 'admin')>Administrator</option>
-                            <option value="farmer" @selected(request('role') === 'farmer')>Farmer</option>
+                            <option value="user" @selected(request('role') === 'user')>User</option>
                         </select>
                     </div>
 
@@ -229,7 +229,7 @@
                                         @else
                                             <span class="role-badge role-farmer">
                                                 <span class="badge-dot"></span>
-                                                Farmer
+                                                User
                                             </span>
                                         @endif
                                     </td>

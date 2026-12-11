@@ -844,10 +844,10 @@
                     </article>
 
 
-                    <!-- ACTIVE ALERTS -->
+                    <!-- ONLINE FEEDERS -->
                     <article class="admin-stat-card">
 
-                        <div class="admin-stat-icon orange">
+                        <div class="admin-stat-icon green">
 
                             <svg viewBox="0 0 24 24"
                                  fill="none"
@@ -856,8 +856,10 @@
                                  stroke-linecap="round"
                                  stroke-linejoin="round">
 
-                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                                <path d="M10 21h4"/>
+                                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                                <circle cx="12" cy="20" r="1"/>
 
                             </svg>
 
@@ -866,15 +868,15 @@
                         <div class="admin-stat-content">
 
                             <p class="admin-stat-label">
-                                Active Alerts
+                                Online Feeders
                             </p>
 
                             <p class="admin-stat-value">
-                                {{ $activeAlerts }}
+                                {{ $onlineFeedersCount }}
                             </p>
 
                             <p class="admin-stat-note">
-                                Alerts requiring attention
+                                Active ESP32 ponds online
                             </p>
 
                         </div>
@@ -901,7 +903,7 @@
                         </h2>
 
                         <p class="admin-section-caption">
-                            Account distribution, pond status, and sensor health.
+                            Account distribution, pond status, and active feeder connectivity.
                         </p>
                     </div>
 
@@ -1035,7 +1037,7 @@
                     </article>
 
 
-                    <!-- SENSOR AND ALERT HEALTH -->
+                    <!-- ACTIVE FEEDER HEALTH -->
                     <article class="admin-overview-card">
 
                         <div class="admin-overview-heading">
@@ -1057,9 +1059,9 @@
 
                             <div>
 
-                                <h3>Sensor and Alert Health</h3>
+                                <h3>Feeder Connectivity</h3>
 
-                                <p>Monitoring equipment and active alerts</p>
+                                <p>Connected ESP32 feeders and active ponds</p>
 
                             </div>
 
@@ -1073,11 +1075,11 @@
 
                                 <span class="admin-overview-row-label">
                                     <span class="admin-overview-dot"></span>
-                                    Total Sensors
+                                    Registered Feeders
                                 </span>
 
                                 <span class="admin-overview-number">
-                                    {{ $totalSensors }}
+                                    {{ $activeFeederPonds->count() }}
                                 </span>
 
                             </div>
@@ -1087,11 +1089,11 @@
 
                                 <span class="admin-overview-row-label">
                                     <span class="admin-overview-dot green"></span>
-                                    Online Sensors
+                                    Online Feeders
                                 </span>
 
                                 <span class="admin-overview-number">
-                                    {{ $onlineSensors }}
+                                    {{ $onlineFeedersCount }}
                                 </span>
 
                             </div>
@@ -1101,11 +1103,11 @@
 
                                 <span class="admin-overview-row-label">
                                     <span class="admin-overview-dot red"></span>
-                                    Offline Sensors
+                                    Offline Feeders
                                 </span>
 
                                 <span class="admin-overview-number">
-                                    {{ $offlineSensors }}
+                                    {{ max(0, $activeFeederPonds->count() - $onlineFeedersCount) }}
                                 </span>
 
                             </div>
@@ -1115,25 +1117,11 @@
 
                                 <span class="admin-overview-row-label">
                                     <span class="admin-overview-dot orange"></span>
-                                    Warning Alerts
+                                    Eco Sleep Mode
                                 </span>
 
                                 <span class="admin-overview-number">
-                                    {{ $warningAlerts }}
-                                </span>
-
-                            </div>
-
-
-                            <div class="admin-overview-row">
-
-                                <span class="admin-overview-row-label">
-                                    <span class="admin-overview-dot red"></span>
-                                    Critical Alerts
-                                </span>
-
-                                <span class="admin-overview-number">
-                                    {{ $criticalAlerts }}
+                                    {{ $activeFeederPonds->where('sleeping', true)->count() }}
                                 </span>
 
                             </div>
@@ -1150,7 +1138,7 @@
 
 
             <!-- ======================================
-                 POND MONITORING TABLE
+                 ACTIVE PONDS & FEEDER MONITORING
             ======================================= -->
 
             <section class="admin-section">
@@ -1162,18 +1150,18 @@
                         <div>
 
                             <h2 class="admin-panel-title">
-                                Pond Monitoring
+                                Feeder Monitoring
                             </h2>
 
                             <p class="admin-panel-description">
-                                Latest dissolved oxygen and temperature readings for registered ponds.
+                                Organized overview of ESP32 feeders and pond names connected from the app.
                             </p>
 
                         </div>
 
                         <a href="{{ route('ponds.index') }}"
                            class="admin-panel-link">
-                            View All Ponds →
+                            View All Ponds ?
                         </a>
 
                     </div>
@@ -1186,10 +1174,11 @@
                             <thead>
 
                                 <tr>
-                                    <th>POND</th>
-                                    <th>FARMER</th>
-                                    <th>DISSOLVED OXYGEN</th>
-                                    <th>TEMPERATURE</th>
+                                    <th>POND NAME</th>
+                                    <th>USER</th>
+                                    <th>ESP32 DEVICE ID</th>
+                                    <th>WI-FI / IP</th>
+                                    <th>LAST FEED</th>
                                     <th>STATUS</th>
                                 </tr>
 
@@ -1198,94 +1187,50 @@
 
                             <tbody>
 
-                                @forelse ($ponds as $pond)
-
-                                    @php
-                                        $doSensor = $pond->sensors->firstWhere('sensor_type', 'dissolved_oxygen');
-                                        $tempSensor = $pond->sensors->firstWhere('sensor_type', 'water_temperature');
-
-                                        $doReading = $doSensor?->latestReading;
-                                        $tempReading = $tempSensor?->latestReading;
-                                    @endphp
-
+                                @forelse ($activeFeederPonds as $feederPond)
 
                                     <tr>
 
                                         <td class="admin-table-primary">
-                                            {{ $pond->pond_name }}
+                                            {{ $feederPond->pond_name }}
                                         </td>
 
-
                                         <td>
-                                            {{ $pond->farmer?->name ?? 'Unassigned' }}
+                                            {{ $feederPond->owner_name }}
                                         </td>
 
+                                        <td class="admin-table-muted">
+                                            <code>{{ $feederPond->device_id }}</code></td><td>@if ($feederPond->wifi_ssid)<strong>{{ $feederPond->wifi_ssid }}</strong>@if ($feederPond->ip)<div class="admin-table-muted" style="font-size:12px;">{{ $feederPond->ip }}</div>@endif @else<span class="admin-table-muted">�</span>@endif
+                                        </td>
 
                                         <td>
-
-                                            @if ($doReading)
-
-                                                <span class="admin-table-primary">
-                                                    {{ number_format((float) $doReading->value, 2) }}
-                                                </span>
-
-                                                {{ $doReading->unit }}
-
+                                            @if ($feederPond->last_feed)
+                                                <span class="admin-table-primary">{{ $feederPond->last_feed->portion_g }} g</span>
+                                                <span class="admin-table-muted">({{ ucfirst($feederPond->last_feed->result) }})</span>
                                             @else
-
-                                                <span class="admin-table-muted">
-                                                    No readings
-                                                </span>
-
+                                                <span class="admin-table-muted">No feeds yet</span>
                                             @endif
-
                                         </td>
 
-
                                         <td>
-
-                                            @if ($tempReading)
-
-                                                <span class="admin-table-primary">
-                                                    {{ number_format((float) $tempReading->value, 2) }}
+                                            @if ($feederPond->online)
+                                                <span class="admin-status admin-status-active">
+                                                    {{ $feederPond->sleeping ? 'Online (Eco Sleep)' : 'Online' }}
                                                 </span>
-
-                                                {{ $tempReading->unit }}
-
                                             @else
-
-                                                <span class="admin-table-muted">
-                                                    No readings
+                                                <span class="admin-status admin-status-inactive">
+                                                    Offline
                                                 </span>
-
                                             @endif
-
-                                        </td>
-
-
-                                        <td>
-
-                                            <span class="admin-status
-                                                {{ $pond->status === 'active'
-                                                    ? 'admin-status-active'
-                                                    : ($pond->status === 'maintenance'
-                                                        ? 'admin-status-maintenance'
-                                                        : 'admin-status-inactive') }}">
-
-                                                {{ ucfirst($pond->status) }}
-
-                                            </span>
-
                                         </td>
 
                                     </tr>
 
-
                                 @empty
 
                                     <tr>
-                                        <td colspan="5" class="admin-empty">
-                                            No ponds have been registered yet.
+                                        <td colspan="6" class="admin-empty">
+                                            No active ESP32 ponds connected yet.
                                         </td>
                                     </tr>
 
@@ -1303,290 +1248,107 @@
 
 
             <!-- ======================================
-                 RECENT ALERTS AND SENSOR READINGS
-            ======================================= -->
-
-            <section class="admin-section">
-
-                <div class="admin-two-column">
-
-
-                    <!-- RECENT ALERTS -->
-                    <div class="admin-panel">
-
-                        <div class="admin-panel-header">
-
-                            <div>
-
-                                <h2 class="admin-panel-title">
-                                    Recent Alerts
-                                </h2>
-
-                                <p class="admin-panel-description">
-                                    The latest pond monitoring alerts.
-                                </p>
-
-                            </div>
-
-                            <a href="{{ route('alerts.index') }}"
-                               class="admin-panel-link">
-                                View All →
-                            </a>
-
-                        </div>
-
-
-                        <div class="admin-alert-list">
-
-                            @forelse ($recentAlerts as $alert)
-
-                                @php
-                                    $isCritical = $alert->severity === 'critical';
-                                @endphp
-
-
-                                <div class="admin-alert-item">
-
-                                    <span class="admin-alert-indicator {{ $isCritical ? 'critical' : 'warning' }}">
-                                    </span>
-
-
-                                    <div class="admin-alert-content">
-
-                                        <h3 class="admin-alert-title">
-                                            {{ $alert->title }}
-                                        </h3>
-
-                                        <p class="admin-alert-description">
-
-                                            {{ $alert->pond?->pond_name ?? 'Unknown pond' }}
-
-                                            ·
-
-                                            {{ ucfirst(str_replace('_', ' ', $alert->sensor_type)) }}
-
-                                        </p>
-
-
-                                        <div class="admin-alert-meta">
-
-                                            <span class="admin-status {{ $isCritical ? 'admin-status-critical' : 'admin-status-warning' }}">
-                                                {{ ucfirst($alert->severity) }}
-                                            </span>
-
-                                            <span class="admin-alert-state">
-                                                {{ ucfirst($alert->status) }}
-                                            </span>
-
-                                        </div>
-
-
-                                        <p class="admin-alert-time">
-                                            {{ $alert->created_at->diffForHumans() }}
-                                        </p>
-
-                                    </div>
-
-                                </div>
-
-
-                            @empty
-
-                                <div class="admin-empty">
-                                    No alerts recorded yet.
-                                </div>
-
-                            @endforelse
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- LATEST SENSOR READINGS -->
-                    <div class="admin-panel">
-
-                        <div class="admin-panel-header">
-
-                            <div>
-
-                                <h2 class="admin-panel-title">
-                                    Latest Sensor Readings
-                                </h2>
-
-                                <p class="admin-panel-description">
-                                    Most recent measurements from pond sensors.
-                                </p>
-
-                            </div>
-
-                            <a href="{{ route('sensors.index') }}"
-                               class="admin-panel-link">
-                                View Sensors →
-                            </a>
-
-                        </div>
-
-
-                        <div class="admin-table-scroll">
-
-                            <table class="admin-table">
-
-                                <thead>
-
-                                    <tr>
-                                        <th>POND</th>
-                                        <th>SENSOR</th>
-                                        <th>READING</th>
-                                        <th>DATE</th>
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody>
-
-                                    @forelse ($recentReadings as $reading)
-
-                                        <tr>
-
-                                            <td class="admin-table-primary">
-                                                {{ $reading->pond?->pond_name ?? 'Unknown pond' }}
-                                            </td>
-
-
-                                            <td>
-                                                {{ ucfirst(str_replace('_', ' ', $reading->sensor?->sensor_type ?? 'Unknown')) }}
-                                            </td>
-
-
-                                            <td class="admin-table-primary">
-                                                {{ number_format((float) $reading->value, 2) }}
-                                                {{ $reading->unit }}
-                                            </td>
-
-
-                                            <td class="admin-table-muted">
-                                                {{ $reading->measured_at->format('M d, Y h:i A') }}
-                                            </td>
-
-                                        </tr>
-
-
-                                    @empty
-
-                                        <tr>
-                                            <td colspan="4" class="admin-empty">
-                                                No sensor readings available.
-                                            </td>
-                                        </tr>
-
-                                    @endforelse
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    </div>
-
-
-                </div>
-
-            </section>
-
-
-            <!-- ======================================
-                 RECENT SYSTEM ACTIVITIES
+                 RECENT MOBILE FEED ACTIVITY
             ======================================= -->
 
             <section class="admin-section">
 
                 <div class="admin-panel">
 
-
                     <div class="admin-panel-header">
 
                         <div>
 
                             <h2 class="admin-panel-title">
-                                Recent System Activities
+                                Recent Mobile Feed Activity
                             </h2>
 
                             <p class="admin-panel-description">
-                                A record of the latest actions performed across FeedSense.
+                                Latest manual and scheduled feeds triggered from the mobile app.
                             </p>
 
                         </div>
 
-
-                        <a href="{{ route('admin.audit-logs.index') }}"
+                        <a href="{{ route('mobile.dashboard') }}"
                            class="admin-panel-link">
-                            View Audit Logs →
+                            Open Mobile App ?
                         </a>
 
                     </div>
 
 
-                    <div class="admin-activity-list">
+                    <div class="admin-table-scroll">
 
-                        @forelse ($recentActivities as $activity)
+                        <table class="admin-table">
 
+                            <thead>
 
-                            <div class="admin-activity-item">
+                                <tr>
+                                    <th>DEVICE ID</th>
+                                    <th>USER</th>
+                                    <th>PORTION</th>
+                                    <th>SOURCE</th>
+                                    <th>RESULT</th>
+                                    <th>DATE</th>
+                                </tr>
 
-                                <div class="admin-activity-icon">
-                                    {{ strtoupper(substr($activity->user?->name ?? 'S', 0, 1)) }}
-                                </div>
-
-
-                                <div class="admin-activity-content">
-
-                                    <h3 class="admin-activity-title">
-
-                                        {{ $activity->user?->name ?? 'System' }}
-
-                                        <span style="font-weight:500;color:#718399;">
-                                            · {{ ucfirst(str_replace('_', ' ', $activity->action)) }}
-                                        </span>
-
-                                    </h3>
+                            </thead>
 
 
-                                    <p class="admin-activity-description">
-                                        {{ $activity->description }}
-                                    </p>
+                            <tbody>
 
+                                @forelse ($recentFeedEvents as $event)
 
-                                    <p class="admin-activity-time">
+                                    <tr>
 
-                                        {{ $activity->created_at->format('M d, Y h:i A') }}
+                                        <td class="admin-table-primary">
+                                            {{ $event->device_id }}
+                                        </td>
 
-                                        ·
+                                        <td>
+                                            {{ $event->user?->name ?? 'System' }}
+                                        </td>
 
-                                        {{ $activity->module }}
+                                        <td class="admin-table-primary">
+                                            {{ $event->portion_g }} g
+                                        </td>
 
-                                    </p>
+                                        <td>
+                                            {{ ucfirst($event->source) }}
+                                        </td>
 
-                                </div>
+                                        <td>
+                                            <span class="admin-status {{ $event->result === 'completed' ? 'admin-status-active' : ($event->result === 'failed' ? 'admin-status-critical' : 'admin-status-maintenance') }}">
+                                                {{ ucfirst($event->result) }}
+                                            </span>
+                                        </td>
 
-                            </div>
+                                        <td class="admin-table-muted">
+                                            {{ $event->created_at->format('M d, Y h:i A') }}
+                                        </td>
 
+                                    </tr>
 
-                        @empty
+                                @empty
 
-                            <div class="admin-empty">
-                                No system activities recorded.
-                            </div>
+                                    <tr>
+                                        <td colspan="6" class="admin-empty">
+                                            No mobile feed events recorded yet.
+                                        </td>
+                                    </tr>
 
-                        @endforelse
+                                @endforelse
+
+                            </tbody>
+
+                        </table>
 
                     </div>
 
                 </div>
 
             </section>
+            
 
 
         </div>

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Feeder;
 use App\Models\User;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -33,7 +35,7 @@ class UserController extends Controller
             ->withQueryString();
 
         $totalUsers = User::count();
-        $totalFarmers = User::where('role', 'farmer')->count();
+        $totalFarmers = User::where('role', 'user')->count();
         $totalAdmins = User::where('role', 'admin')->count();
         $activeUsers = User::where('is_active', true)->count();
 
@@ -48,7 +50,8 @@ class UserController extends Controller
 
     public function create(): View
     {
-        return view('admin.users.create');
+        $feeders = Feeder::orderBy('name')->get();
+        return view('admin.users.create', compact('feeders'));
     }
 
     public function store(
@@ -58,12 +61,32 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['admin', 'farmer'])],
+            'password' => ['required', 'string', Password::min(8)->mixedCase()->numbers(), 'confirmed'],
+            'role' => ['required', Rule::in(['admin', 'user'])],
             'is_active' => ['required', 'boolean'],
+            'feeder_id' => ['nullable', 'integer', 'exists:feeders,id'],
+            'pond_name' => ['nullable', 'string', 'max:80'],
         ]);
 
-        $user = User::create($validated);
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'role' => $validated['role'],
+            'is_active' => $validated['is_active'],
+            'email_verified_at' => now(),
+        ]);
+
+        if (!empty($validated['feeder_id'])) {
+            $feeder = Feeder::find($validated['feeder_id']);
+            if ($feeder) {
+                $pondName = !empty($validated['pond_name']) ? trim($validated['pond_name']) : $feeder->name;
+                $user->feeders()->syncWithoutDetaching([
+                    $feeder->id => ['nickname' => $pondName],
+                ]);
+                $user->update(['active_feeder_id' => $feeder->id]);
+            }
+        }
 
         $auditLog->log(
             'created',
@@ -86,7 +109,8 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        return view('admin.users.edit', compact('user'));
+        $feeders = Feeder::orderBy('name')->get();
+        return view('admin.users.edit', compact('user', 'feeders'));
     }
 
     public function update(
@@ -104,7 +128,7 @@ class UserController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
-            'role' => ['required', Rule::in(['admin', 'farmer'])],
+            'role' => ['required', Rule::in(['admin', 'user'])],
             'is_active' => ['required', 'boolean'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);

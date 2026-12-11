@@ -63,7 +63,7 @@ class FarmerConnectionsController extends Controller
     private function getConnections(User $viewer, string $relationship)
     {
         $visibleFarmerFilter = function ($query) {
-            $query->where('users.role', 'farmer')
+            $query->where('users.role', 'user')
                 ->where('users.is_active', true)
                 ->whereHas('farmerProfile', function ($profileQuery) {
                     $profileQuery->where('is_public', true);
@@ -71,7 +71,7 @@ class FarmerConnectionsController extends Controller
         };
 
         return $viewer->{$relationship}()
-            ->where('users.role', 'farmer')
+            ->where('users.role', 'user')
             ->where('users.is_active', true)
 
             ->whereHas('farmerProfile', function ($query) {

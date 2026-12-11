@@ -1419,25 +1419,36 @@
 
                 <p class="fs-hero-description">
                     Take better control of your fishpond through smart monitoring,
-                    automated feeding, and real-time water quality information.
+                    automated fish feeding, feeding schedules, and live pond feeder monitoring.
                     FeedSense helps make fishpond management more convenient
                     and informed.
                 </p>
 
-                <div class="fs-hero-actions">
+                <div class="fs-hero-actions" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
 
-                    <a href="{{ route('applications.create') }}"
+                    <a href="{{ asset('FeedSense.apk') }}" download
                        class="fs-button fs-button-primary">
-                        Apply Now
+                        Download Android APK
                     </a>
 
+                    <a href="{{ route('mobile.dashboard') }}"
+                       class="fs-button" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.35);color:#fff;">
+                        Open Mobile App
+                    </a>
+
+                </div>
+
+                <div style="margin-top:20px;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,0.10);border:1px solid rgba(191,219,254,0.28);color:#E2E8F0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;font-size:14px;">
+                    <strong style="color:#fff;">Contact Us:</strong>
+                    <span>Gmail: <a href="mailto:kentneri553@gmail.com" style="color:#93C5FD;text-decoration:underline;font-weight:600;">kentneri553@gmail.com</a></span>
+                    <span>Facebook: <a href="https://www.facebook.com/profile.php?id=61597654100976" target="_blank" rel="noopener noreferrer" style="color:#93C5FD;text-decoration:underline;font-weight:600;">FeedSense Facebook Page</a></span>
                 </div>
 
                 <div class="fs-hero-benefits">
 
                     <div class="fs-hero-benefit">
                         <span>✓</span>
-                        Water Quality Monitoring
+                        Active Pond Monitoring
                     </div>
 
                     <div class="fs-hero-benefit">
@@ -1447,7 +1458,7 @@
 
                     <div class="fs-hero-benefit">
                         <span>✓</span>
-                        Alerts and Notifications
+                        Mobile App Notifications
                     </div>
 
                 </div>
@@ -1477,33 +1488,32 @@
                 </h2>
 
                 <p class="fs-about-description">
-                    Managing a fishpond means keeping an eye on water
-                    conditions, feeding activities, and the everyday
-                    needs of your fish. These responsibilities can become
-                    difficult to manage when handled separately.
+                    Managing a fishpond means keeping feeding schedules consistent,
+                    dispensing accurate feed portions, and tracking active pond feeders.
+                    These responsibilities can become difficult to manage manually every day.
                 </p>
 
                 <p class="fs-about-description">
-                    FeedSense brings essential fishpond operations
+                    FeedSense brings essential fishpond feeding and monitoring
                     together through connected technology. It helps
-                    farmers monitor important water conditions,
-                    organize feeding schedules, and stay informed
-                    through a centralized management system.
+                    users track active pond feeders,
+                    organize feeding schedules in the mobile app, and stay informed
+                    through a centralized web dashboard.
                 </p>
 
                 <div class="fs-about-points">
 
                     <div class="fs-about-point">
 
-                        <div class="fs-about-point-icon">💧</div>
+                        <div class="fs-about-point-icon">📡</div>
 
                         <div>
                             <h3 class="fs-about-point-title">
-                                Stay Informed About Water Conditions
+                                Monitor Active Pond Feeders
                             </h3>
 
                             <p class="fs-about-point-description">
-                                Monitor dissolved oxygen and water temperature.
+                                Track active ESP32 feeders, online status, and Eco Sleep mode.
                             </p>
                         </div>
 
@@ -1581,7 +1591,7 @@
 
                     </div>
 
-                    <div class="fs-pond-sensor">💧</div>
+                    <div class="fs-pond-sensor">🐟</div>
 
 
                     <div class="fs-visual-tile fs-visual-tile-one">
@@ -1590,11 +1600,11 @@
 
                         <div>
                             <div class="fs-visual-tile-title">
-                                Water Quality
+                                Feeder Status
                             </div>
 
                             <div class="fs-visual-tile-subtitle">
-                                DO and temperature
+                                Online &amp; Eco Sleep
                             </div>
                         </div>
 
@@ -1648,8 +1658,8 @@
                 </h2>
 
                 <p class="fs-section-description">
-                    Monitor important pond conditions and simplify everyday
-                    fishpond management with connected technology.
+                    Monitor active pond feeders and simplify everyday
+                    automated fish feeding with connected technology.
                 </p>
 
             </div>
@@ -1659,16 +1669,15 @@
 
                 <div class="fs-card">
 
-                    <div class="fs-feature-icon">💧</div>
+                    <div class="fs-feature-icon">📡</div>
 
                     <h3 class="fs-card-title">
-                        Water Quality Monitoring
+                        Active Pond Monitoring
                     </h3>
 
                     <p class="fs-card-description">
-                        Keep track of important water conditions, including
-                        dissolved oxygen and temperature, to help you make
-                        informed pond management decisions.
+                        Track active paired ponds, ESP32 feeder online/offline status,
+                        Eco Sleep mode, and recent feeding activity in real time.
                     </p>
 
                 </div>
@@ -1683,8 +1692,8 @@
                     </h3>
 
                     <p class="fs-card-description">
-                        Manage feeding schedules and use automated feeding
-                        functionality to support more organized feeding practices.
+                        Control manual dispensing and automated feeding schedules from
+                        the mobile app via Cloud MQTT or nearby Bluetooth.
                     </p>
 
                 </div>
@@ -1695,12 +1704,12 @@
                     <div class="fs-feature-icon">🔔</div>
 
                     <h3 class="fs-card-title">
-                        Alerts and Notifications
+                        Scheduled Feed Notifications
                     </h3>
 
                     <p class="fs-card-description">
-                        Receive notifications about important pond conditions
-                        so you can respond when attention is needed.
+                        Receive instant notification bell updates in the mobile app
+                        whenever scheduled feedings are completed or unsuccessful.
                     </p>
 
                 </div>
@@ -1729,9 +1738,8 @@
                 </h2>
 
                 <p class="mt-6 text-lg leading-8 text-gray-600">
-                    From application to installation, FeedSense provides
-                    a straightforward process for farmers who want to use
-                    smart technology in managing their fishponds.
+                    From downloading the mobile app to pairing your ESP32 feeder,
+                    getting started with FeedSense takes just a few minutes.
                 </p>
 
             </div>
@@ -1745,11 +1753,11 @@
 
                     <div>
                         <h3 class="font-bold text-[#142D4A]">
-                            Submit an Application
+                            Download the Mobile App
                         </h3>
 
                         <p class="mt-2 text-sm leading-7 text-gray-600">
-                            Provide your personal and fishpond information.
+                            Install the FeedSense Android APK or open the mobile web app.
                         </p>
                     </div>
 
@@ -1762,11 +1770,11 @@
 
                     <div>
                         <h3 class="font-bold text-[#142D4A]">
-                            Application Review
+                            Create Your Account
                         </h3>
 
                         <p class="mt-2 text-sm leading-7 text-gray-600">
-                            Verify your email and wait for administrator approval.
+                            Sign in or register an account directly inside the FeedSense app.
                         </p>
                     </div>
 
@@ -1779,11 +1787,11 @@
 
                     <div>
                         <h3 class="font-bold text-[#142D4A]">
-                            Account and Payment
+                            Pair ESP32 &amp; Wi-Fi
                         </h3>
 
                         <p class="mt-2 text-sm leading-7 text-gray-600">
-                            Follow the account setup and payment instructions after approval.
+                            Auto-detect your ESP32 by MAC address, name your pond, and select your Wi-Fi.
                         </p>
                     </div>
 
@@ -1854,20 +1862,20 @@
 
                 <article class="fs-package-card">
 
-                    <div class="fs-package-icon">💧</div>
+                    <div class="fs-package-icon">📡</div>
 
                     <h3 class="fs-package-title">
-                        Water Quality Monitoring
+                        Active Pond Monitoring
                     </h3>
 
                     <p class="fs-package-description">
-                        Monitor important water conditions to stay
-                        informed about your fishpond environment.
+                        Track active ponds and connected ESP32 feeders
+                        live on the FeedSense web dashboard.
                     </p>
 
                     <ul class="fs-package-list">
-                        <li><span class="fs-check">✓</span><span>Dissolved oxygen monitoring</span></li>
-                        <li><span class="fs-check">✓</span><span>Water temperature monitoring</span></li>
+                        <li><span class="fs-check">✓</span><span>Live ESP32 feeder online/offline status</span></li>
+                        <li><span class="fs-check">✓</span><span>Unique MAC-based pond pairing &amp; naming</span></li>
                         <li><span class="fs-check">✓</span><span>Recorded monitoring information</span></li>
                     </ul>
 
@@ -1901,18 +1909,18 @@
                     <div class="fs-package-icon">📡</div>
 
                     <h3 class="fs-package-title">
-                        Management Application and Alerts
+                        Mobile Feeder App &amp; Notifications
                     </h3>
 
                     <p class="fs-package-description">
-                        Access fishpond information through the
-                        FeedSense application and receive important notifications.
+                        Control your feeder from the FeedSense mobile app
+                        via Cloud or Bluetooth and receive scheduled feed updates.
                     </p>
 
                     <ul class="fs-package-list">
-                        <li><span class="fs-check">✓</span><span>Monitoring and management application</span></li>
-                        <li><span class="fs-check">✓</span><span>System connectivity</span></li>
-                        <li><span class="fs-check">✓</span><span>Alerts and notifications</span></li>
+                        <li><span class="fs-check">✓</span><span>Cloud MQTT &amp; Bluetooth feeder control</span></li>
+                        <li><span class="fs-check">✓</span><span>In-app Wi-Fi network selection</span></li>
+                        <li><span class="fs-check">✓</span><span>Scheduled feed notification bell</span></li>
                     </ul>
 
                 </article>
@@ -2019,16 +2027,16 @@
 
                     <div class="fs-price-footer">
 
-                        <a href="{{ route('applications.create') }}"
+                        <a href="{{ asset('FeedSense.apk') }}" download
                            class="fs-button fs-button-primary">
-                            Apply for FeedSense Basic
+                            Download Android APK
                         </a>
 
                         <p>
-                            Applications are reviewed before approval.
-                            Payment instructions are provided after approval.
-                            Submitting an application does not mean a purchase
-                            has already been made.
+                            Questions or setup inquiries? Contact us at
+                            <a href="mailto:kentneri553@gmail.com" style="color:#2585C7;font-weight:600;">kentneri553@gmail.com</a>
+                            or message us on
+                            <a href="https://www.facebook.com/profile.php?id=61597654100976" target="_blank" rel="noopener noreferrer" style="color:#2585C7;font-weight:600;">Facebook</a>.
                         </p>
 
                     </div>
@@ -2061,7 +2069,7 @@
                 <p>
                     FeedSense is a student-developed university project
                     created by Fantastic4. It brings together smart
-                    monitoring and automated feeding to support more
+                    pond monitoring and mobile-controlled automated feeding for
                     informed and organized fishpond management.
                 </p>
 
@@ -2083,19 +2091,18 @@
                     </h3>
 
                     <p>
-                        Fish farming requires regular attention to water
-                        quality and feeding activities. Farmers need to
-                        monitor conditions in their ponds while managing
-                        routine operations that help sustain their fish.
+                        Fish farming requires consistent daily feeding and
+                        reliable equipment oversight. Users need an easy way to
+                        automate feed dispensing while keeping track of active
+                        ponds and feeder status.
                     </p>
 
                     <p>
                         FeedSense was developed as a technology-based
                         approach to these everyday responsibilities.
-                        By combining dissolved oxygen and water temperature
-                        monitoring with automated fish feeding, the project
-                        aims to make important fishpond information and
-                        management functions more accessible in one system.
+                        By combining ESP32 automated feeding, mobile app control
+                        (Cloud MQTT and Bluetooth), and centralized active pond monitoring,
+                        the project makes automated fish feeding simple and reliable.
                     </p>
 
                     <p>
@@ -2151,8 +2158,8 @@
                             <h4>Built Around Practical Needs</h4>
 
                             <p>
-                                Focused on water condition monitoring
-                                and organized feeding activities.
+                                Focused on automated fish feeding,
+                                mobile control, and active pond monitoring.
                             </p>
                         </div>
 
@@ -2306,8 +2313,8 @@
                     </h3>
 
                     <p>
-                        Have questions about the project, package,
-                        or application process? Reach out to the
+                        Have questions about the project, hardware setup,
+                        or mobile app? Reach out to the
                         FeedSense team through our contact channels.
                     </p>
 
@@ -2317,7 +2324,7 @@
                 <div class="fs-contact-list">
 
 
-                    <a href="mailto:feedsensetechnology@gmail.com"
+                    <a href="mailto:kentneri553@gmail.com"
                        class="fs-contact-item">
 
                         <div class="fs-contact-icon">✉</div>
@@ -2325,6 +2332,23 @@
                         <div>
                             <div class="fs-contact-caption">
                                 Email
+                            </div>
+                            <div style="font-weight:600;color:#142D4A;">kentneri553@gmail.com</div>
+                        </div>
+                    </a>
+
+                    <a href="https://www.facebook.com/profile.php?id=61597654100976" target="_blank" rel="noopener noreferrer"
+                       class="fs-contact-item">
+
+                        <div class="fs-contact-icon">f</div>
+
+                        <div>
+                            <div class="fs-contact-caption">
+                                Facebook
+                            </div>
+                            <div style="font-weight:600;color:#142D4A;">FeedSense Facebook Page</div>
+                        </div>
+                    </a>
                             </div>
 
                             <div class="fs-contact-value">

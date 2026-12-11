@@ -177,9 +177,9 @@
                     Sign In
                 </a>
 
-                <a href="{{ route('applications.create') }}"
+                <a href="{{ asset('FeedSense.apk') }}" download
                    class="inline-flex items-center justify-center rounded-lg bg-[#2585C7] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D6FA8]">
-                    Apply Now
+                    Download APK
                 </a>
 
             </div>
@@ -280,24 +280,39 @@
                 <ul class="mt-5 space-y-4 text-sm text-gray-600">
 
                     <li>
-                        <a href="{{ route('applications.create') }}"
+                        <a href="{{ asset('FeedSense.apk') }}" download
                            class="transition hover:text-[#2585C7]">
-                            Apply for FeedSense
+                            Download Android APK
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('mobile.dashboard') }}"
+                           class="transition hover:text-[#2585C7]">
+                            Open Mobile App
                         </a>
                     </li>
 
                     <li>
                         <a href="{{ route('login') }}"
                            class="transition hover:text-[#2585C7]">
-                            Farmer Sign In
+                            User Sign In
                         </a>
                     </li>
 
                     <li>
-                        <a href="mailto:feedsensetechnology@gmail.com"
+                        <a href="mailto:kentneri553@gmail.com"
                            class="transition hover:text-[#2585C7]">
-                            Contact FeedSense
+                            kentneri553@gmail.com
                         </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.facebook.com/profile.php?id=61597654100976" target="_blank" rel="noopener noreferrer"
+                           class="transition hover:text-[#2585C7]">
+                            Facebook Page
+                        </a>
+                    </li>
                     </li>
 
                 </ul>

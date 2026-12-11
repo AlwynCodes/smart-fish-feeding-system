@@ -26,7 +26,7 @@ class FarmerDiscoveryController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $farmers = User::query()
-            ->where('role', 'farmer')
+            ->where('role', 'user')
             ->where('is_active', true)
             ->where('id', '!=', $viewer->id)
 
