@@ -17,8 +17,11 @@ use App\Http\Controllers\FarmerApplicationController;
 use App\Http\Controllers\Admin\FarmerApplicationController as AdminFarmerApplicationController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\FarmerProfileController;
+use App\Http\Controllers\FarmerFollowController;
 use App\Http\Controllers\FarmerDiscoveryController;
+use App\Http\Controllers\FarmerConnectionsController;
 use App\Http\Controllers\FarmerPublicProfileController;
+use App\Http\Controllers\FarmerMessageController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -76,6 +79,37 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/farmers/{farmer}', [FarmerPublicProfileController::class, 'show'])
             ->whereNumber('farmer')
             ->name('farmers.show');
+
+        // Farmer Follow & Connections
+        Route::post('/farmers/{farmer}/follow', [FarmerFollowController::class, 'store'])
+            ->whereNumber('farmer')
+            ->name('farmers.follow');
+        Route::delete('/farmers/{farmer}/follow', [FarmerFollowController::class, 'destroy'])
+            ->whereNumber('farmer')
+            ->name('farmers.unfollow');
+        Route::get('/farmers/followers', [FarmerConnectionsController::class, 'followers'])
+            ->name('farmers.followers');
+        Route::get('/farmers/following', [FarmerConnectionsController::class, 'following'])
+            ->name('farmers.following');
+
+        // Farmer Messaging
+        Route::post('/farmers/{farmer}/message', [FarmerMessageController::class, 'startConversation'])
+            ->whereNumber('farmer')
+            ->name('farmers.message');
+        Route::get('/messages', [FarmerMessageController::class, 'index'])
+            ->name('messages.index');
+        Route::get('/messages/{conversation}', [FarmerMessageController::class, 'show'])
+            ->whereNumber('conversation')
+            ->name('messages.show');
+        Route::get('/messages/widget', [FarmerMessageController::class, 'widgetIndex'])
+            ->name('messages.widget.index');
+        Route::get('/messages/{conversation}/widget', [FarmerMessageController::class, 'widgetShow'])
+            ->whereNumber('conversation')
+            ->name('messages.widget.show');
+        Route::post('/messages/{conversation}/send', [FarmerMessageController::class, 'store'])
+            ->whereNumber('conversation')
+            ->middleware('throttle:30,1')
+            ->name('messages.store');
     });
 
     // Notification Management
