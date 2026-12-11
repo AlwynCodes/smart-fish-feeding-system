@@ -32,15 +32,18 @@ constexpr int RED_LED_PIN = 26;     // Heartbeat burst while awake; off in Eco S
 constexpr int FEED_BUTTON_PIN = 27; // Button from GPIO to GND, active-low
 constexpr unsigned long BUTTON_DEBOUNCE_MS = 50;
 constexpr unsigned long PASSCODE_RESET_HOLD_MS = 10000;
-constexpr unsigned long SERVO_MOVE_MAX_MS = 5000;
-constexpr unsigned long SERVO_CLOSE_RETRY_INTERVAL_MS = 1000;
+constexpr unsigned long SERVO_MOVE_MAX_MS = 10000;        // 10s close & fast pull-push unjam window
+constexpr unsigned long SERVO_OPEN_SETTLE_MS = 250;     // Stop pushing current once open angle is reached
+constexpr unsigned long ANTI_JAM_PULL_MS = 160;         // Fast pull-back pulse (ms)
+constexpr unsigned long ANTI_JAM_PUSH_MS = 320;         // Fast push-to-close pulse (ms)
 constexpr bool ENABLE_STATUS_LEDS = true; // Keep external status LEDs active while awake; built-in board LED stays off
 constexpr unsigned long IDENTIFY_DURATION_MS = 3500;
 constexpr unsigned long RED_BURST_INTERVAL_MS = 3000;
 constexpr unsigned long LED_BLINK_HALF_PERIOD_MS = 100;
 constexpr unsigned long RED_BURST_DURATION_MS = 600;
 constexpr int CLOSED_ANGLE = 0;
-constexpr int OPEN_ANGLE = 80;
+constexpr int HALF_OPEN_ANGLE = 45;
+constexpr int OPEN_ANGLE = 90;
 constexpr unsigned long DEFAULT_FEED_DURATION_MS = 564; // ~20 g at calibrated 28.22 ms/g
 constexpr unsigned long MAX_FEED_DURATION_MS = 60000;
 constexpr char MQTT_HOST[] = "g34c039c.ala.asia-southeast1.emqxsl.com";
@@ -139,8 +142,8 @@ void moveServo(int angle) {
     }
     feederServo.write(angle);
     servoDetachPending = true;
-    servoDetachAt = now + SERVO_MOVE_MAX_MS;
-    servoRetryAt = now + SERVO_CLOSE_RETRY_INTERVAL_MS;
+    servoDetachAt = now + (angle == OPEN_ANGLE ? SERVO_OPEN_SETTLE_MS : SERVO_MOVE_MAX_MS);
+    servoRetryAt = now + ANTI_JAM_PUSH_MS;
     servoRetryingReverse = false;
 }
 
@@ -169,28 +172,30 @@ void updateServoIdlePower() {
     if (static_cast<long>(now - servoDetachAt) >= 0) {
         servoDetachPending = false;
         if (feederServo.attached()) {
+            // Always finish on CLOSED_ANGLE when ending a close cycle so gate never stays open.
+            if (lastTargetAngle == CLOSED_ANGLE && servoRetryingReverse) {
+                feederServo.write(CLOSED_ANGLE);
+                delay(120);
+            }
             feederServo.detach();
         }
-        Serial.printf("SERVO_POSITION_TIMEOUT; %s limit switch was not reached within 5 seconds.\n",
-                      lastTargetAngle == CLOSED_ANGLE ? "closed" : "open");
-        return;
-    }
-
-    if (servoRetryingReverse) {
-        if (openSwitchActive) {
-            if (feederServo.attached()) feederServo.write(CLOSED_ANGLE);
-            servoRetryingReverse = false;
-            servoRetryAt = now + SERVO_CLOSE_RETRY_INTERVAL_MS;
-            Serial.println("SERVO_RETRY; fully reversed to open, retrying close.");
+        servoRetryingReverse = false;
+        if (lastTargetAngle == CLOSED_ANGLE) {
+            Serial.println("SERVO_POSITION_TIMEOUT; closed position timeout after 10s.");
         }
         return;
     }
 
-    if (lastTargetAngle == CLOSED_ANGLE &&
-        static_cast<long>(now - servoRetryAt) >= 0) {
-        if (feederServo.attached()) feederServo.write(OPEN_ANGLE);
-        servoRetryingReverse = true;
-        Serial.println("SERVO_RETRY; close not confirmed after 1 second, reversing to open.");
+    // Fast pull-and-push unjam cycle while closing (when close limit switch is not hit yet)
+    if (lastTargetAngle == CLOSED_ANGLE && static_cast<long>(now - servoRetryAt) >= 0) {
+        servoRetryingReverse = !servoRetryingReverse;
+        if (servoRetryingReverse) {
+            if (feederServo.attached()) feederServo.write(HALF_OPEN_ANGLE);
+            servoRetryAt = now + ANTI_JAM_PULL_MS;
+        } else {
+            if (feederServo.attached()) feederServo.write(CLOSED_ANGLE);
+            servoRetryAt = now + ANTI_JAM_PUSH_MS;
+        }
     }
 }
 
@@ -913,7 +918,7 @@ void closeGate() {
     isFeeding = false;
     moveServo(CLOSED_ANGLE);
     updateStatusLeds();
-    Serial.println("FEEDING_COMPLETED; closing gate (up to 5s, full reverse after 1s if unconfirmed)");
+    Serial.println("FEEDING_COMPLETED; closing gate (up to 10s fast pull-push unjam if unconfirmed)");
     if (!activeCommandId.isEmpty()) {
         lastRemoteCommandId = activeCommandId;
         lastRemoteCommandResult = "completed";
